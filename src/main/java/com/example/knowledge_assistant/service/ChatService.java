@@ -1,0 +1,155 @@
+package com.example.knowledge_assistant.service;
+
+import com.example.knowledge_assistant.ai.RagPromptBuilder;
+import com.example.knowledge_assistant.dto.ChatRequest;
+import com.example.knowledge_assistant.dto.ChatResponse;
+import com.example.knowledge_assistant.dto.SourceResponse;
+import com.example.knowledge_assistant.security.AuthenticatedUser;
+import com.example.knowledge_assistant.util.InputSanitizer;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.document.Document;
+import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ChatService {
+
+    private static final String NOT_FOUND_MARKER = "could not find this information";
+
+    private final RetrievalService retrievalService;
+    private final RagPromptBuilder promptBuilder;
+    private final ChatClient chatClient;
+    private final DocumentService documentService;
+    private final ChatHistoryService historyService;
+
+    public ChatResponse ask(ChatRequest request, AuthenticatedUser caller) {
+        long start = System.nanoTime();
+        String question = InputSanitizer.clean(request.question());
+        UUID documentId = request.documentId();
+
+        if (documentId != null) {
+            // Throws a 404 if the document is missing or belongs to someone else
+            documentService.getDocument(documentId, caller);
+        }
+
+        List<Document> chunks = retrievalService.search(question, caller, documentId);
+        if (chunks.isEmpty()) {
+            log.info("Chat: no relevant chunks, user={}", caller.id());
+            ChatResponse notFound = new ChatResponse(RagPromptBuilder.NOT_FOUND_ANSWER, List.of());
+            historyService.record(caller.id(), documentId, question, notFound);
+            return notFound;
+        }
+
+        String answer = chatClient.prompt(buildPrompt(chunks, question)).call().content();
+        if (answer == null || answer.isBlank()) {
+            answer = RagPromptBuilder.NOT_FOUND_ANSWER;
+        }
+
+        ChatResponse response = new ChatResponse(answer.trim(), sourcesFor(answer, chunks));
+        historyService.record(caller.id(), documentId, question, response);
+
+        log.info("Chat answered: user={}, chunks={}, ms={}",
+                caller.id(), chunks.size(), (System.nanoTime() - start) / 1_000_000);
+        return response;
+    }
+
+    /**
+     * Same flow as ask(), but the answer is sent piece by piece.
+     * Everything that can fail normally (access check, search) runs BEFORE the stream starts,
+     * so those errors still come back as ordinary JSON errors.
+     */
+    public Flux<ServerSentEvent<Object>> askStream(ChatRequest request, AuthenticatedUser caller) {
+        String question = InputSanitizer.clean(request.question());
+        UUID documentId = request.documentId();
+
+        if (documentId != null) {
+            documentService.getDocument(documentId, caller);
+        }
+
+        List<Document> chunks = retrievalService.search(question, caller, documentId);
+        if (chunks.isEmpty()) {
+            log.info("Chat stream: no relevant chunks, user={}", caller.id());
+            historyService.record(caller.id(), documentId, question,
+                    new ChatResponse(RagPromptBuilder.NOT_FOUND_ANSWER, List.of()));
+            return Flux.just(
+                    sse("token", RagPromptBuilder.NOT_FOUND_ANSWER),
+                    sse("sources", List.of()),
+                    sse("done", "done"));
+        }
+
+        // Collects the pieces as they pass, so the full answer can be saved at the end
+        StringBuilder collected = new StringBuilder();
+
+        Flux<ServerSentEvent<Object>> tokens = chatClient.prompt(buildPrompt(chunks, question))
+                .stream()
+                .content()
+                .doOnNext(token -> collected.append(token))
+                .map(token -> sse("token", token));
+
+        // Runs only after the last token. subscribeOn moves the blocking database save
+        // off the thread that receives model output.
+        Flux<ServerSentEvent<Object>> ending = Flux.defer(() -> {
+            String answer = collected.toString().trim();
+            if (answer.isEmpty()) {
+                answer = RagPromptBuilder.NOT_FOUND_ANSWER;
+            }
+            List<SourceResponse> sources = sourcesFor(answer, chunks);
+            historyService.record(caller.id(), documentId, question, new ChatResponse(answer, sources));
+            return Flux.just(sse("sources", sources), sse("done", "done"));
+        }).subscribeOn(Schedulers.boundedElastic());
+
+        return tokens.concatWith(ending)
+                .onErrorResume(e -> {
+                    log.error("Streaming chat failed for user {}", caller.id(), e);
+                    return Flux.just(sse("error", "Could not generate an answer. Please try again."));
+                });
+    }
+
+    // Message objects (not template strings), so curly braces in documents cannot break the call
+    private Prompt buildPrompt(List<Document> chunks, String question) {
+        return new Prompt(List.of(
+                new SystemMessage(promptBuilder.buildSystemPrompt()),
+                new UserMessage(promptBuilder.buildUserPrompt(chunks, question))));
+    }
+
+    // If the model said it found nothing, do not attach sources that were not used
+    private List<SourceResponse> sourcesFor(String answer, List<Document> chunks) {
+        if (answer.toLowerCase(Locale.ROOT).contains(NOT_FOUND_MARKER)) {
+            log.warn("Model said 'not found' although {} chunks were retrieved", chunks.size());
+            return List.of();
+        }
+        return toSources(chunks);
+    }
+
+    private List<SourceResponse> toSources(List<Document> chunks) {
+        return chunks.stream().map(chunk -> {
+            Map<String, Object> meta = chunk.getMetadata();
+            return new SourceResponse(
+                    String.valueOf(meta.get("documentId")),
+                    String.valueOf(meta.get("title")),
+                    toInt(meta.get("pageNumber")),
+                    toInt(meta.get("chunkIndex")));
+        }).toList();
+    }
+
+    private Integer toInt(Object value) {
+        return value instanceof Number number ? number.intValue() : null;
+    }
+
+    private static ServerSentEvent<Object> sse(String event, Object data) {
+        return ServerSentEvent.<Object>builder().event(event).data(data).build();
+    }
+}

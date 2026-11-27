@@ -1,0 +1,11 @@
+server:
+  shutdown: graceful
+  # Behind a proxy (Railway, Render) this makes the real client IP visible to the rate limiter.
+  # Only use it behind a proxy that sets these headers.
+  forward-headers-strategy: framework
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
