@@ -34,8 +34,6 @@ jobs:
       DB_NAME: knowledge
       DB_USERNAME: ci_user
       DB_PASSWORD: ci_password
-      # Throwaway value used only by tests in CI. It is not a real secret.
-      JWT_SECRET: ci-only-test-secret-ci-only-test-secret-ci-only-test-secret-0123456789
 
     steps:
       - name: Check out the code
@@ -47,6 +45,14 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+
+      # The app decodes the JWT secret as Base64, so the test secret must be valid Base64.
+      # A new random one is generated on every run and hidden in the logs.
+      - name: Generate a throwaway JWT secret for the tests
+        run: |
+          SECRET=$(openssl rand -base64 64 | tr -d '\r\n')
+          echo "::add-mask::$SECRET"
+          echo "JWT_SECRET=$SECRET" >> "$GITHUB_ENV"
 
       - name: Make the Maven wrapper executable
         run: chmod +x mvnw
