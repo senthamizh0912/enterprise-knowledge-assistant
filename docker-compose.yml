@@ -32,7 +32,9 @@ services:
       DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required in .env}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
-      # Ollama runs on your computer, not in a container
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-not-set}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-2.5-flash}
+      # Used only by the default (Ollama) profile. Ollama runs on your computer, not in a container
       OLLAMA_BASE_URL: http://host.docker.internal:11434
     extra_hosts:
       - "host.docker.internal:host-gateway"

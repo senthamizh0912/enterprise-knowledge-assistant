@@ -1,0 +1,22 @@
+# Hosted model profile. Start with SPRING_PROFILES_ACTIVE=gemini (or prod,gemini).
+spring:
+  ai:
+    model:
+      chat: google-genai
+      embedding: google-genai
+      embedding.text: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            # Model names change over time: check Google AI Studio and override with GEMINI_CHAT_MODEL
+            model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+            temperature: 0.2
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            options:
+              model: gemini-embedding-001
+              # Must match spring.ai.vectorstore.pgvector.dimensions
+              dimensions: 768
