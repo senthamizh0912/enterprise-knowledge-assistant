@@ -39,7 +39,7 @@ spring:
       chat:
         options:
           model: llama3.2
-          temperature: 0.2
+          temperature: 0.0
     vectorstore:
       pgvector:
         initialize-schema: true

@@ -21,7 +21,7 @@ import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
-
+import com.example.knowledge_assistant.util.SourceSelector;
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -131,7 +131,7 @@ public class ChatService {
             log.warn("Model said 'not found' although {} chunks were retrieved", chunks.size());
             return List.of();
         }
-        return toSources(chunks);
+        return toSources(SourceSelector.select(answer, chunks));
     }
 
     private List<SourceResponse> toSources(List<Document> chunks) {

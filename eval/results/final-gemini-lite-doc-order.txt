@@ -1,0 +1,131 @@
+PASS  window-standard  (7857 ms)
+  Q: How many days do I have to return most items?
+  A: Most items can be returned within 30 days of delivery, according to the Amazon policy document (page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7}]
+
+PASS  table-credit-card  (1589 ms)
+  Q: How long does a refund to a credit card take?
+  A: A refund to a credit card takes 3-5 business days, according to the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-debit-card  (1367 ms)
+  Q: How long does a refund to a debit card take?
+  A: A refund to a debit card takes up to 10 business days, as stated in the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-checking  (1200 ms)
+  Q: How long does a refund to a checking account take?
+  A: A refund to a checking account can take up to 10 business days, according to the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-ebt  (1087 ms)
+  Q: How long does a refund to an EBT card take?
+  A: A refund to an EBT Card takes up to 10 business days, as stated in the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-cash  (839 ms)
+  Q: How long does a refund take for cash at participating locations?
+  A: A refund for cash at participating locations takes up to 10 business days, according to the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-prepaid  (1282 ms)
+  Q: How long can a refund to a prepaid credit card take?
+  A: A refund to a prepaid credit card can take up to 30 days, depending on the issuer of the card, according to the "Amazon policy" document (
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  table-reward-points  (973 ms)
+  Q: How long does a refund take for Shop with Reward Points?
+  A: For Shop with Reward Points, the refund timeline is up to 5 business days, according to the document "Amazon policy" (page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  holiday-general  (1638 ms)
+  Q: I bought a laptop on December 10, 2026. When is the last day I can return it?
+  A: Most items purchased between November 1 and December 31, 2026, can be returned through January 31, 2027, as stated in the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12}]
+
+PASS  holiday-apple  (885 ms)
+  Q: I bought an iPhone on November 20, 2026. When is the last day I can return it?
+  A: According to the "Amazon policy" (page 1), Apple-branded products purchased between November 1 and December 31, 2026, can be returned through January 15, 2027.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7}]
+
+PASS  window-apple  (951 ms)
+  Q: How many days do I have to return an Apple product bought in September?
+  A: You have 15 days to return Apple Brand products sold in new condition (Amazon policy, page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  window-kindle  (899 ms)
+  Q: Can I return a Kindle book I bought by accident?
+  A: Yes, digital books accidentally purchased from the Kindle Store that have not been read can be returned within a 7-day return window ("Amazon policy", page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":15},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  window-mattress  (950 ms)
+  Q: How long do I have to return a mattress?
+  A: You have 90 days to return a mattress (excluding crib mattresses), as stated in "Amazon policy" on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  fee-late  (1384 ms)
+  Q: What is the late fee if I miss my return by date?
+  A: According to the "Amazon policy" (page 1), the late fee is 20% of the item price for the first 30 days after the "return by date," and 100% of the item price afterwards.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  fee-damage  (1035 ms)
+  Q: How much can Amazon charge as a damage fee?
+  A: Amazon can charge a damage fee of up to 50% of the item price, except for Amazon Luxury items, which will be charged 100% of the item price ("Amazon policy", page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  fee-restocking  (1047 ms)
+  Q: Is there a restocking fee for an opened video game?
+  A: Yes, you may be charged a restocking fee when you return an opened video game, as stated in the "Amazon policy" document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":11}]
+
+PASS  exception-pharmacy  (852 ms)
+  Q: Can I return Amazon Pharmacy products?
+  A: No, items purchased from Amazon Pharmacy are not returnable or refundable as stated in the Amazon policy document on page 1.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":8},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":15},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  rule-bundle  (855 ms)
+  Q: Can I return just one item from a bundle?
+  A: No, you must return all items purchased in a Bundle with Savings to receive a refund, as partial refunds are not available (Amazon policy, page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":15},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  rule-heavy  (1152 ms)
+  Q: What counts as a heavy or bulky item?
+  A: An item is considered heavy and/or bulky if it weighs 50 lbs or more, the longest side when packed exceeds 59 inches, or the item's girth exceeds 130 inches (Document "Amazon policy", page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":8},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":11}]
+
+PASS  rule-global-postage  (1018 ms)
+  Q: How much return postage will Amazon refund for a Global Store return?
+  A: Amazon will automatically refund up to $20 for return postage costs upon receipt of the item, and you can contact Customer Service to request a refund of any remaining postage cost exceeding $20 (Document "Amazon policy", page 1). If you return a defective, damaged, or incorrect item, you will be refunded the full postage cost (Document "Amazon policy", page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  absent-price-match  (1237 ms)
+  Q: Does Amazon offer price matching?
+  A: I could not find this information in the available documents.
+  Sources: []
+
+PASS  absent-phone  (1049 ms)
+  Q: What is the Amazon customer service phone number?
+  A: I could not find this information in the available documents.
+  Sources: []
+
+PASS  table-promo  (2245 ms)
+  Q: Do I get a refund on a promotional certificate?
+  A: No, promotional certificates are not issued a refund, as stated in the "Amazon policy" (page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  exception-haul  (2015 ms)
+  Q: Can I return an Amazon Haul item that costs $2?
+  A: No, items sold in the Amazon Haul store that are $3 or less are considered "Final Sale" and are non-returnable and non-refundable (Amazon policy, page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":9},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  table-gift-card  (1032 ms)
+  Q: How fast do I get a refund on an Amazon gift card?
+  A: For an Amazon.com Gift Card or Gift Card balance refund method, the refund timeline is 2-3 hours according to the "Amazon policy" (page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  compare-refund-speed  (958 ms)
+  Q: Which is faster, a refund to a credit card or to a debit card?
+  A: A refund to a credit card is faster, taking 3-5 business days, compared to a debit card, which takes up to 10 business days (Amazon policy, page 1).
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":2},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+RESULT: 26 / 26 passed

@@ -1,0 +1,53 @@
+FAIL  ho-wedding  (17473 ms)
+  Q: How many days do I have to return an item bought from an Amazon Wedding Registry by someone other than the registry owner?
+  A: You have a 90-day return window for items purchased from an Amazon Wedding Registry by someone other than the registry owner. (Document "Amazon policy", page 1)
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+  Problems: missing: 180 days~180-day
+
+PASS  ho-baby  (1633 ms)
+  Q: What is the return window for most nonperishable baby products?
+  A: The return window for most nonperishable Baby products is 90 days. (Document "Amazon policy", page 1)
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6}]
+
+PASS  ho-alexa-music  (1815 ms)
+  Q: Can I return a song I bought by accident using Alexa?
+  A: According to the document "Amazon policy", page 1, songs or albums accidentally purchased from the Digital Music Store using Alexa can be returned within 7 days.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":15},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":16}]
+
+PASS  ho-textbook  (1417 ms)
+  Q: Can I return a digital textbook that I have not downloaded?
+  A: Yes, you can return a digital textbook that you have not downloaded within 7 days of purchase. (Document "Amazon policy", page 1)
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":5},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12}]
+
+PASS  ho-haul-over3  (1977 ms)
+  Q: How many days do I have to return an Amazon Haul item that costs $5?
+  A: You do not have 15 days to return an Amazon Haul item that costs $5. According to the document, "Haul items less than $3 are non-returnable and non-refundable".
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  ho-global-defective  (2044 ms)
+  Q: How much return postage is refunded if I send back a defective item bought from the Global Store?
+  A: For a defective item bought from the Global Store, Amazon will automatically refund the full postage cost, as well as your Import Fees Deposit, once your return is processed.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":7},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":10},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":14}]
+
+PASS  ho-global-ups  (1883 ms)
+  Q: How do I send back an item I bought from the Amazon Global Store?
+  A: You can return an item shipped from Amazon Global Store within 30 days of delivery, and for most items, you will be provided with a pre-paid UPS return label.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":8},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":12},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":13},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":15}]
+
+PASS  ho-renewed  (1542 ms)
+  Q: What is the return window for an Amazon Renewed product in Good condition?
+  A: According to the document "Amazon policy", page 1, the return window for an Amazon Renewed product in "Good" condition is 90 days.
+  Sources: [{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":0},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":1},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":3},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":4},{"documentId":"ea969ae9-46f4-49f9-99e0-68c981370768","documentTitle":"Amazon policy","page":1,"chunkIndex":6}]
+
+PASS  ho-absent-ceo  (1322 ms)
+  Q: Who is the CEO of Amazon?
+  A: I could not find this information in the available documents.
+  Sources: []
+
+PASS  ho-absent-offtopic  (80 ms)
+  Q: What is the capital of France?
+  A: I could not find this information in the available documents.
+  Sources: []
+
+RESULT: 9 / 10 passed
+Failed: ho-wedding

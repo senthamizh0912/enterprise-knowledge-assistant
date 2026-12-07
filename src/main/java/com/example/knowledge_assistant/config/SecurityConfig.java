@@ -51,6 +51,9 @@ public class SecurityConfig {
                         // Streaming finishes with an internal "async dispatch" that carries no token.
                         // It only happens for a request that already passed authentication.
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                        // The web page itself must load before anyone has a token.
+                        // Only these exact files are public. Every API call still needs a login.
+                        .requestMatchers("/", "/index.html", "/styles.css", "/app.js", "/favicon.ico").permitAll()
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

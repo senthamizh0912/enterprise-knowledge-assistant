@@ -1,7 +1,9 @@
 package com.example.knowledge_assistant.service;
 
+import com.example.knowledge_assistant.config.RetrievalConfig;
 import com.example.knowledge_assistant.model.Role;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -18,17 +20,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RetrievalService {
 
-    private static final int TOP_K = 5;
-    // Chunks less similar than this are dropped. Tune it after you have real documents.
-    private static final double SIMILARITY_THRESHOLD = 0.45;
-
     private final VectorStore vectorStore;
+    private final RetrievalConfig config;
 
     public List<Document> search(String question, AuthenticatedUser caller, UUID documentId) {
         SearchRequest.Builder request = SearchRequest.builder()
                 .query(question)
-                .topK(TOP_K)
-                .similarityThreshold(SIMILARITY_THRESHOLD);
+                .topK(config.getTopK())
+                .similarityThreshold(config.getSimilarityThreshold());
 
         Filter.Expression filter = buildFilter(caller, documentId);
         if (filter != null) {
@@ -36,10 +35,28 @@ public class RetrievalService {
         }
 
         List<Document> results = vectorStore.similaritySearch(request.build());
-        // Scores show how close each chunk was to the question (1.0 = identical)
-        log.info("Retrieval: found={}, scores={}", results.size(),
+        // chunks and scores are in relevance order here, before the reordering below
+        log.info("Retrieval: found={}, topK={}, threshold={}, chunks={}, scores={}",
+                results.size(), config.getTopK(), config.getSimilarityThreshold(),
+                results.stream().map(d -> d.getMetadata().get("chunkIndex")).toList(),
                 results.stream().map(Document::getScore).toList());
-        return results;
+        return inDocumentOrder(results);
+    }
+
+    // A paragraph often depends on the heading in the chunk before it. Reading the chunks
+    // in document order puts each heading right above its paragraphs.
+    // sorted() is stable, so chunks without metadata keep their original order.
+    private List<Document> inDocumentOrder(List<Document> chunks) {
+        return chunks.stream()
+                .sorted(Comparator
+                        .comparing((Document d) -> String.valueOf(d.getMetadata().get("documentId")))
+                        .thenComparingInt(this::chunkIndexOf))
+                .toList();
+    }
+
+    private int chunkIndexOf(Document document) {
+        Object value = document.getMetadata().get("chunkIndex");
+        return value instanceof Number number ? number.intValue() : Integer.MAX_VALUE;
     }
 
     // The filter runs inside the database search, so chunks the user may not see

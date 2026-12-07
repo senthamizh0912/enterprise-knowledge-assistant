@@ -1,0 +1,10 @@
+ho-wedding|How many days do I have to return an item bought from an Amazon Wedding Registry by someone other than the registry owner?|180 days~180-day|
+ho-baby|What is the return window for most nonperishable baby products?|90 days~90-day|
+ho-alexa-music|Can I return a song I bought by accident using Alexa?|7 days~7-day|
+ho-textbook|Can I return a digital textbook that I have not downloaded?|7 days~7-day;not been downloaded~have not been downloaded~not downloaded|
+ho-haul-over3|How many days do I have to return an Amazon Haul item that costs $5?|15 days~15-day|do not have~don't have~cannot return~can't return
+ho-global-defective|How much return postage is refunded if I send back a defective item bought from the Global Store?|full postage~entire postage|
+ho-global-ups|How do I send back an item I bought from the Amazon Global Store?|UPS|
+ho-renewed|What is the return window for an Amazon Renewed product in Good condition?|90 days~90-day|
+ho-absent-ceo|Who is the CEO of Amazon?|could not find|
+ho-absent-offtopic|What is the capital of France?|could not find|

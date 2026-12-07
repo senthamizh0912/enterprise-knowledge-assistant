@@ -44,4 +44,31 @@ class TextChunkerTest {
     void invalidOverlapThrows() {
         assertThrows(IllegalArgumentException.class, () -> TextChunker.chunk("abc", 10, 10));
     }
+    @Test
+    void keepsSmallTableTogetherWithNewlines() {
+        String text = "Refund timelines\nPayment method Refund time\n"
+                + "Credit card 5-7 business days\nUPI 1-2 business days\n"
+                + "Net banking 3-5 business days";
+        List<String> chunks = TextChunker.chunk(text, 200, 20);
+        assertEquals(1, chunks.size());
+        assertTrue(chunks.get(0).contains("UPI 1-2 business days"));
+        assertTrue(chunks.get(0).contains("\n"));
+    }
+
+    @Test
+    void neverSplitsARowAcrossChunks() {
+        List<String> rows = List.of("Credit card 5-7 business days", "UPI 1-2 business days",
+                "Net banking 3-5 business days", "Wallet 2-3 business days");
+        List<String> chunks = TextChunker.chunk(String.join("\n", rows), 60, 10);
+        for (String row : rows) {
+            assertTrue(chunks.stream().anyMatch(c -> c.contains(row)), "Row was split: " + row);
+        }
+    }
+
+    @Test
+    void stillSplitsVeryLongLines() {
+        List<String> chunks = TextChunker.chunk("word ".repeat(100), 100, 10);
+        assertTrue(chunks.size() > 1);
+        assertTrue(chunks.stream().allMatch(c -> c.length() <= 100));
+    }
 }

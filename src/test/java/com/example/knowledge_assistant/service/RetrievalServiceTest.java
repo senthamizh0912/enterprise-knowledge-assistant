@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
-
+import com.example.knowledge_assistant.config.RetrievalConfig;
 class RetrievalServiceTest {
 
     private final VectorStore vectorStore = mock(VectorStore.class);
-    private final RetrievalService service = new RetrievalService(vectorStore);
+    private final RetrievalService service = new RetrievalService(vectorStore, new RetrievalConfig());
 
     private SearchRequest searchAs(Role role, UUID documentId) {
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());

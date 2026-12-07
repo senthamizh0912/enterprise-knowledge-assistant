@@ -77,6 +77,18 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void frontendAssetsArePublic() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/styles.css"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/app.js"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void documentsRequireLogin() throws Exception {
         mockMvc.perform(get("/api/v1/documents"))
                 .andExpect(status().isUnauthorized())

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only our own files may run or load. This blocks injected scripts and inline styles. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Knowledge Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="wake-banner" class="banner" role="status" hidden>
+  The server may be waking up (free hosting). The first request after a quiet period can take up to a minute.
+</div>
+
+<header id="topbar" class="topbar" hidden>
+  <a class="brand" href="#/chat">📚 Knowledge Assistant</a>
+  <nav id="nav" aria-label="Main">
+    <a href="#/chat" data-route="chat">Chat</a>
+    <a href="#/documents" data-route="documents">Documents</a>
+    <a href="#/history" data-route="history">History</a>
+  </nav>
+  <div class="user">
+    <span id="user-email" class="user-email"></span>
+    <span id="user-role" class="badge badge-role"></span>
+    <button id="signout" class="btn btn-ghost" type="button">Sign out</button>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+  <!-- Sign in / Sign up -->
+  <section id="view-auth" class="card auth" hidden>
+    <h1>Knowledge Assistant</h1>
+    <p class="muted">Ask questions about your own documents and get answers with sources.</p>
+
+    <div class="tabs" role="tablist">
+      <button id="tab-signin" class="tab active" role="tab" aria-selected="true" aria-controls="form-signin" type="button">Sign in</button>
+      <button id="tab-signup" class="tab" role="tab" aria-selected="false" aria-controls="form-signup" type="button">Sign up</button>
+    </div>
+
+    <div id="auth-error" class="alert alert-error" role="alert" hidden></div>
+
+    <form id="form-signin" class="form">
+      <label for="signin-email">Email</label>
+      <input id="signin-email" name="email" type="email" autocomplete="email" required>
+
+      <label for="signin-password">Password</label>
+      <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+
+      <label class="check"><input type="checkbox" class="show-password" data-target="signin-password"> Show password</label>
+
+      <button id="signin-btn" class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+
+    <form id="form-signup" class="form" hidden>
+      <label for="signup-name">Full name (optional)</label>
+      <input id="signup-name" name="fullName" type="text" autocomplete="name" maxlength="100">
+
+      <label for="signup-email">Email</label>
+      <input id="signup-email" name="email" type="email" autocomplete="email" required>
+
+      <label for="signup-password">Password</label>
+      <input id="signup-password" name="password" type="password" autocomplete="new-password" required>
+
+      <label class="check"><input type="checkbox" class="show-password" data-target="signup-password"> Show password</label>
+
+      <button id="signup-btn" class="btn btn-primary" type="submit">Create account</button>
+    </form>
+
+    <p class="notice">This demo uses a free hosted AI model. Please do not upload confidential documents.</p>
+  </section>
+
+  <!-- Chat -->
+  <section id="view-chat" class="chat" hidden>
+    <div class="chat-toolbar">
+      <label for="chat-doc" class="sr-only">Search in</label>
+      <select id="chat-doc">
+        <option value="">All my documents</option>
+      </select>
+      <button id="chat-new" class="btn btn-ghost" type="button">New chat</button>
+    </div>
+
+    <div id="chat-empty" class="alert alert-info" hidden>
+      You have no ready documents yet. <a href="#/documents">Upload one</a> to start asking questions.
+    </div>
+
+    <div id="messages" class="messages" aria-live="polite"></div>
+
+    <form id="chat-form" class="composer">
+      <label for="chat-input" class="sr-only">Your question</label>
+      <textarea id="chat-input" rows="2" maxlength="1000" placeholder="Ask a question about your documents…" required></textarea>
+      <div class="composer-row">
+        <span id="chat-count" class="muted">0 / 1000</span>
+        <button id="chat-stop" class="btn" type="button" hidden>Stop</button>
+        <button id="chat-send" class="btn btn-primary" type="submit">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Documents -->
+  <section id="view-documents" hidden>
+    <div class="card">
+      <h2>Upload a document</h2>
+      <form id="upload-form" class="form">
+        <label for="upload-file">File (PDF, TXT or Markdown, up to 10 MB)</label>
+        <input id="upload-file" type="file" accept=".pdf,.txt,.md" required>
+
+        <label for="upload-title">Title</label>
+        <input id="upload-title" type="text" maxlength="255" required>
+
+        <label for="upload-dept">Department (optional)</label>
+        <input id="upload-dept" type="text" maxlength="100">
+
+        <p class="muted">The text is processed during the upload. The first upload after a quiet period can take up to about 30 seconds.</p>
+        <button id="upload-btn" class="btn btn-primary" type="submit">Upload</button>
+      </form>
+      <p class="notice">This demo uses a free hosted AI model. Please do not upload confidential documents.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Your documents</h2>
+        <button id="docs-refresh" class="btn btn-ghost" type="button">Refresh</button>
+      </div>
+      <div id="docs-empty" class="empty" hidden>No documents yet. Upload one above.</div>
+      <div class="table-wrap">
+        <table id="docs-table" hidden>
+          <thead>
+          <tr>
+            <th>Title</th>
+            <th>File</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Uploaded</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+          </thead>
+          <tbody id="docs-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section id="view-history" hidden>
+    <div class="card-head">
+      <h2>History</h2>
+    </div>
+    <div id="history-empty" class="empty" hidden>No questions yet. Ask something in the chat.</div>
+    <div id="history-list"></div>
+    <button id="history-more" class="btn" type="button" hidden>Load more</button>
+  </section>
+</main>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>

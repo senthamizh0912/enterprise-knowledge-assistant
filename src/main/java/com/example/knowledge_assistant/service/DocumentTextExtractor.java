@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
+import com.example.knowledge_assistant.util.TableNormalizer;
 @Service
 public class DocumentTextExtractor {
 
@@ -32,9 +32,11 @@ public class DocumentTextExtractor {
 
     private List<ExtractedPage> extractPdf(byte[] bytes) throws IOException {
         List<ExtractedPage> pages = new ArrayList<>();
+
         // try-with-resources closes the PDF automatically, even if an error happens
         try (PDDocument pdf = Loader.loadPDF(bytes)) {
             PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setSortByPosition(true);
             for (int page = 1; page <= pdf.getNumberOfPages(); page++) {
                 stripper.setStartPage(page);
                 stripper.setEndPage(page);
@@ -48,7 +50,7 @@ public class DocumentTextExtractor {
     }
 
     private List<ExtractedPage> extractPlainText(byte[] bytes) {
-        String text = new String(bytes, StandardCharsets.UTF_8).trim();
+        String text = TableNormalizer.normalize(new String(bytes, StandardCharsets.UTF_8)).trim();
         if (text.isEmpty()) {
             return List.of();
         }

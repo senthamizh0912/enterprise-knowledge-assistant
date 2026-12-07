@@ -1,0 +1,28 @@
+# id | question | must contain (; = and, ~ = or) | must NOT contain
+window-standard | How many days do I have to return most items? | 30 days |
+table-credit-card | How long does a refund to a credit card take? | 3-5 business days | 10 business days
+table-debit-card | How long does a refund to a debit card take? | 10 business days | 3-5 business days
+table-checking | How long does a refund to a checking account take? | 10 business days | 3-5 business days
+table-ebt | How long does a refund to an EBT card take? | 10 business days | 3-5 business days
+table-cash | How long does a refund take for cash at participating locations? | 10 business days | 3-5 business days
+table-prepaid | How long can a refund to a prepaid credit card take? | 30 days |
+table-reward-points | How long does a refund take for Shop with Reward Points? | 5 business days |
+holiday-general | I bought a laptop on December 10, 2026. When is the last day I can return it? | january 31, 2027 |
+holiday-apple | I bought an iPhone on November 20, 2026. When is the last day I can return it? | january 15, 2027 |
+window-apple | How many days do I have to return an Apple product bought in September? | 15 days |
+window-kindle | Can I return a Kindle book I bought by accident? | 7 days; not been read~have not been read~hasn't been read~unread |
+window-mattress | How long do I have to return a mattress? | 90 days |
+fee-late | What is the late fee if I miss my return by date? | 20%; 100% |
+fee-damage | How much can Amazon charge as a damage fee? | 50% |
+fee-restocking | Is there a restocking fee for an opened video game? | 100% |
+exception-final-sale-damaged | A Final Sale item arrived damaged. What should I do? | customer service |
+exception-pharmacy | Can I return Amazon Pharmacy products? | not returnable~non-returnable~cannot be returned~not eligible~can't be returned |
+rule-bundle | Can I return just one item from a bundle? | partial refunds are not available~must return all~all items |
+rule-heavy | What counts as a heavy or bulky item? | 50 lbs; 59 inches |
+rule-global-postage | How much return postage will Amazon refund for a Global Store return? | $20 |
+absent-price-match | Does Amazon offer price matching? | could not find |
+absent-phone | What is the Amazon customer service phone number? | could not find |
+table-promo|Do I get a refund on a promotional certificate?|no refund~not refund~not issued~non-refundable~not eligible|
+exception-haul|Can I return an Amazon Haul item that costs $2?|non-returnable~not returnable~cannot be returned~can't be returned~not eligible~not refundable~non-refundable~final sale|
+table-gift-card|How fast do I get a refund on an Amazon gift card?|2-3 hours|
+compare-refund-speed|Which is faster, a refund to a credit card or to a debit card?|credit card;3-5 business days;10 business days|30 days;debit card is faster;debit card refund is faster;debit is faster;debit card refunds are faster
