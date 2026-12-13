@@ -176,12 +176,13 @@
 
   // ---------------------------------------------------------------- session
 
-  async function loadUser() {
-    const body = await api('/users/me');
-    state.user = unwrap(body) || {};
-    $('user-email').textContent = state.user.email || '';
-    $('user-role').textContent = state.user.role || 'USER';
-  }
+    async function loadUser() {
+      const body = await api('/users/me');
+      state.user = unwrap(body) || {};
+      $('user-email').textContent = state.user.email || '';
+      $('user-role').textContent = state.user.role || 'USER';
+      $('user-avatar').textContent = (state.user.fullName || state.user.email || '?').trim().charAt(0).toUpperCase();
+    }
 
   async function doLogin(email, password) {
     const body = await api('/auth/login', { method: 'POST', json: { email, password }, auth: false });
@@ -669,6 +670,22 @@
         $('chat-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       }
     });
+        // Clicking an example question on the welcome screen asks it straight away.
+        for (const button of document.querySelectorAll('.suggestion')) {
+          button.addEventListener('click', () => {
+            $('chat-input').value = button.textContent.trim();
+            updateCount();
+            $('chat-form').requestSubmit();
+          });
+        }
+
+        // Fill the title from the file name ("refund-policy.pdf" -> "refund policy") if the title is empty.
+        $('upload-file').addEventListener('change', () => {
+          const file = $('upload-file').files[0];
+          if (file && !$('upload-title').value.trim()) {
+            $('upload-title').value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+          }
+        });
     $('chat-stop').addEventListener('click', () => { if (state.streamAbort) state.streamAbort.abort(); });
     $('chat-new').addEventListener('click', newChat);
 
