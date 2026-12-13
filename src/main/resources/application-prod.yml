@@ -1,4 +1,5 @@
 server:
+  port: ${PORT:8080}
   shutdown: graceful
   # Behind a proxy (Railway, Render) this makes the real client IP visible to the rate limiter.
   # Only use it behind a proxy that sets these headers.
