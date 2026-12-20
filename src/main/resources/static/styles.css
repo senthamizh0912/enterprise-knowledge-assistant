@@ -137,7 +137,8 @@ a { color: var(--accent); }
 }
 
 .brand-mark-lg { width: 48px; height: 48px; border-radius: 14px; font-size: 1rem; }
-
+.brand-logo { width: 36px; height: 36px; flex-shrink: 0; display: block; object-fit: contain; }
+.brand-logo-lg { width: 48px; height: 48px; }
 #nav { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
 
 #nav a {
@@ -749,7 +750,41 @@ td.title { font-weight: 600; }
   .bubble { max-width: 92%; }
   .msg-assistant::before { display: none; }
 }
-
+/* ---------- Opening animation ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #ececed; /* matches the edges of the intro video, in light and dark mode */
+  transition: opacity 0.6s ease;
+}
+.intro-video {
+  width: min(94vw, 960px);
+  height: auto;
+  /* Soft edges so the video blends into the background colour */
+  -webkit-mask-image: radial-gradient(ellipse closest-side at center, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at center, #000 55%, transparent 100%);
+}
+.intro-skip {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(15, 18, 20, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #1f2933;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.intro-skip:hover { background: #fff; }
+.intro-skip:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.intro-done { opacity: 0; pointer-events: none; }
+/* intro.js adds this class early when the animation was already seen in this tab */
+html.intro-off .intro { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

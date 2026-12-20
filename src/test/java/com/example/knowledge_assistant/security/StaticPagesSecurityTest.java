@@ -11,7 +11,7 @@ import org.springframework.security.web.FilterChainProxy;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 // Proves the web page loads without a token while the API stays protected.
 // Needs the database running locally (docker compose up -d), like the other context tests.
 @SpringBootTest
@@ -50,7 +50,22 @@ class StaticPagesSecurityTest {
         mockMvc.perform(get("/api/v1/documents")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/chat/history")).andExpect(status().isUnauthorized());
     }
+    @Test
+    void introFilesAndLogoArePublic() throws Exception {
+        mockMvc.perform(get("/config.js")).andExpect(status().isOk());
+        mockMvc.perform(get("/intro.js")).andExpect(status().isOk());
+        mockMvc.perform(get("/assets/intro.mp4")).andExpect(status().isOk());
+        mockMvc.perform(get("/assets/logo-mark.png")).andExpect(status().isOk());
+    }
 
+    @Test
+    void preflightFromAllowedFrontendIsAccepted() throws Exception {
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "http://localhost:8080")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "authorization,content-type"))
+                .andExpect(status().isOk());
+    }
     @Test
     void unknownFilesAreNotPublic() throws Exception {
         // Only the exact page files are open. Anything else without a token is rejected.

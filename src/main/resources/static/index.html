@@ -5,12 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <!-- Only our own files may run or load. This blocks injected scripts and inline styles. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <title>Knowledge Assistant</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://recallix-w8hc.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Recallix</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="intro.js"></script>
 </head>
 <body>
+<!-- Opening animation. intro.js removes it when the video ends, when Skip is pressed, or if the video cannot play. -->
+<div id="intro" class="intro" role="presentation">
+  <video id="intro-video" class="intro-video" muted playsinline preload="auto" aria-hidden="true">
+    <source src="assets/intro.mp4" type="video/mp4">
+  </video>
+  <button id="intro-skip" class="intro-skip" type="button">Skip</button>
+</div>
+
 <div id="wake-banner" class="banner" role="status" hidden>
   The server may be waking up (free hosting). The first request after a quiet period can take up to a minute.
 </div>
@@ -20,8 +30,8 @@
   <!-- Sidebar (desktop) / top bar (phone). Kept id="topbar" because app.js shows and hides it. -->
   <aside id="topbar" class="sidebar" hidden>
     <a class="brand" href="#/chat">
-      <span class="brand-mark" aria-hidden="true">KA</span>
-      <span class="brand-name">Knowledge<br>Assistant</span>
+      <img class="brand-logo" src="assets/logo-mark.png" alt="" width="36" height="36">
+      <span class="brand-name">Recallix</span>
     </a>
 
     <nav id="nav" aria-label="Main">
@@ -54,7 +64,7 @@
     <!-- Sign in / Sign up -->
     <section id="view-auth" class="auth" hidden>
       <div class="auth-intro">
-        <span class="brand-mark brand-mark-lg" aria-hidden="true">KA</span>
+        <img class="brand-logo brand-logo-lg" src="assets/logo-mark.png" alt="" width="48" height="48">
         <h1>Answers from your own documents.</h1>
         <p class="lead">Upload policies, manuals and notes. Ask in plain English. Every answer shows the document it came from.</p>
         <ul class="feature-list">
@@ -123,7 +133,7 @@
       <div id="messages" class="messages" aria-live="polite"></div>
 
       <div class="welcome">
-        <span class="brand-mark brand-mark-lg" aria-hidden="true">KA</span>
+        <img class="brand-logo brand-logo-lg" src="assets/logo-mark.png" alt="" width="48" height="48">
         <h2>What would you like to know?</h2>
         <p class="muted">Answers come only from your uploaded documents, with the sources listed underneath.</p>
         <div class="suggestions">

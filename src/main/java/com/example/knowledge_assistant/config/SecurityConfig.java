@@ -8,6 +8,7 @@ import com.example.knowledge_assistant.security.RestAuthenticationEntryPoint;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -41,6 +42,8 @@ public class SecurityConfig {
                                                    RestAccessDeniedHandler accessDeniedHandler)
             throws Exception {
         http
+                // Lets a page hosted elsewhere (Vercel) call the API. Allowed addresses: see CorsConfig.
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -53,7 +56,10 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         // The web page itself must load before anyone has a token.
                         // Only these exact files are public. Every API call still needs a login.
-                        .requestMatchers("/", "/index.html", "/styles.css", "/app.js", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/index.html", "/styles.css", "/app.js",
+                                "/config.js", "/intro.js", "/favicon.ico").permitAll()
+                        // Logo, favicon and the opening animation
+                        .requestMatchers("/assets/**").permitAll()
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

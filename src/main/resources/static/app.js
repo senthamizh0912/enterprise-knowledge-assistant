@@ -11,7 +11,7 @@
 (() => {
   'use strict';
 
-  const API = '/api/v1';
+  const API = ((window.APP_CONFIG && window.APP_CONFIG.API_BASE) || '') + '/api/v1';
   const TOKEN_KEY = 'ka_token';
   const MAX_FILE_BYTES = 10 * 1024 * 1024;
   const MAX_QUESTION = 1000;
