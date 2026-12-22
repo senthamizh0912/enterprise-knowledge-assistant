@@ -13,11 +13,21 @@
   <script src="intro.js"></script>
 </head>
 <body>
-<!-- Opening animation. intro.js removes it when the video ends, when Skip is pressed, or if the video cannot play. -->
+<!-- Opening animation: documents fly into the logo. intro.js removes it when it ends or Skip is pressed. -->
 <div id="intro" class="intro" role="presentation">
-  <video id="intro-video" class="intro-video" muted playsinline preload="auto" aria-hidden="true">
-    <source src="assets/intro.mp4" type="video/mp4">
-  </video>
+  <div class="intro-stage" aria-hidden="true">
+    <span class="intro-doc">PDF</span>
+    <span class="intro-doc">TXT</span>
+    <span class="intro-doc">MD</span>
+    <span class="intro-doc">PDF</span>
+    <span class="intro-doc">MD</span>
+    <span class="intro-doc">TXT</span>
+    <span class="intro-ring"></span>
+    <span class="intro-ring"></span>
+    <img class="intro-logo" src="assets/logo-mark.png" alt="" width="120" height="120">
+  </div>
+  <p class="intro-name" aria-hidden="true"><span>R</span><span>e</span><span>c</span><span>a</span><span>l</span><span>l</span><span>i</span><span>x</span></p>
+  <p class="intro-tag" aria-hidden="true">Your documents, answered.</p>
   <button id="intro-skip" class="intro-skip" type="button">Skip</button>
 </div>
 

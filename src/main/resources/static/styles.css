@@ -739,33 +739,104 @@ td.title { font-weight: 600; }
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  background: #ececed; /* matches the edges of the intro video, in light and dark mode */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(34rem 28rem at 50% 42%, var(--glow-a), transparent 70%),
+    radial-gradient(50rem 34rem at 90% 100%, var(--glow-b), transparent 70%),
+    var(--bg);
   transition: opacity 0.6s ease;
 }
-.intro-video {
-  width: min(94vw, 960px);
-  height: auto;
-  /* Soft edges so the video blends into the background colour */
-  -webkit-mask-image: radial-gradient(ellipse closest-side at center, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse closest-side at center, #000 55%, transparent 100%);
+.intro-stage { position: relative; display: grid; place-items: center; width: 220px; height: 220px; }
+.intro-stage > * { grid-area: 1 / 1; }
+
+/* Small document cards that fly into the logo */
+.intro-doc {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 58px;
+  border: 1px solid var(--border);
+  border-radius: 8px 16px 8px 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  opacity: 0;
+  animation: doc-in 1.2s cubic-bezier(0.55, 0, 0.35, 1) forwards;
 }
+.intro-doc:nth-child(1) { --x: -230px; --y: -130px; --r: -24deg; }
+.intro-doc:nth-child(2) { --x: 240px; --y: -100px; --r: 20deg; animation-delay: 0.1s; }
+.intro-doc:nth-child(3) { --x: -260px; --y: 60px; --r: 14deg; animation-delay: 0.2s; }
+.intro-doc:nth-child(4) { --x: 220px; --y: 110px; --r: -18deg; animation-delay: 0.3s; }
+.intro-doc:nth-child(5) { --x: -90px; --y: -210px; --r: 10deg; animation-delay: 0.4s; }
+.intro-doc:nth-child(6) { --x: 100px; --y: 200px; --r: -12deg; animation-delay: 0.5s; }
+
+.intro-logo {
+  z-index: 1;
+  opacity: 0;
+  filter: drop-shadow(0 10px 34px rgba(56, 80, 235, 0.65));
+  animation: logo-in 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) 1.15s forwards;
+}
+/* Two pulses of light as the logo appears */
+.intro-ring {
+  width: 130px;
+  height: 130px;
+  border: 2px solid var(--brand-blue);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring-out 1.1s ease-out 1.35s forwards;
+}
+.intro-ring + .intro-ring { border-color: #22c3f3; animation-delay: 1.6s; }
+
+.intro-name { display: flex; margin: 0.5rem 0 0; font-size: 2.6rem; font-weight: 800; letter-spacing: 0.02em; }
+.intro-name span {
+  opacity: 0;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rise 0.5s ease-out forwards;
+}
+.intro-name span:nth-child(1) { animation-delay: 1.6s; }
+.intro-name span:nth-child(2) { animation-delay: 1.67s; }
+.intro-name span:nth-child(3) { animation-delay: 1.74s; }
+.intro-name span:nth-child(4) { animation-delay: 1.81s; }
+.intro-name span:nth-child(5) { animation-delay: 1.88s; }
+.intro-name span:nth-child(6) { animation-delay: 1.95s; }
+.intro-name span:nth-child(7) { animation-delay: 2.02s; }
+.intro-name span:nth-child(8) { animation-delay: 2.09s; }
+.intro-tag { margin: 0.25rem 0 0; color: var(--muted); opacity: 0; animation: rise 0.6s ease-out 2.35s forwards; }
+
+@keyframes doc-in {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  30% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.2); }
+}
+@keyframes logo-in { from { opacity: 0; transform: scale(0.3) rotate(-35deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes ring-out { from { opacity: 0.9; transform: scale(0.7); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
 .intro-skip {
   position: absolute;
   right: 1.25rem;
   bottom: 1.25rem;
   padding: 0.45rem 0.9rem;
-  border: 1px solid rgba(15, 18, 20, 0.18);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  color: #1f2933;
+  background: var(--surface);
+  color: var(--muted);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
 }
-.intro-skip:hover { background: #fff; }
-.intro-skip:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.intro-skip:hover { color: var(--text); }
+.intro-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .intro-done { opacity: 0; pointer-events: none; }
 /* intro.js adds this class early when the animation was already seen in this tab */
 html.intro-off .intro { display: none; }
