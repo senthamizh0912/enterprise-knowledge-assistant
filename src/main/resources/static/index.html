@@ -50,6 +50,10 @@
     <img class="brand-logo" src="assets/logo-mark.png" alt="" width="36" height="36">
     <span class="brand-name">Recallix</span>
   </a>
+  <nav class="site-menu" aria-label="Page sections">
+    <a href="#/" data-scroll="how">How it works</a>
+    <a href="#/" data-scroll="features">Features</a>
+  </nav>
   <nav class="site-actions" aria-label="Account">
     <a class="btn btn-ghost btn-sm" href="#/signin">Log in</a>
     <a class="btn btn-primary btn-sm" href="#/signup">Sign up</a>
@@ -112,14 +116,16 @@
         </figure>
       </div>
 
-      <h2 class="section-title">How it works</h2>
+      <h2 id="how" class="section-title">How it works</h2>
+      <p class="section-sub muted">From file to answer in three steps.</p>
       <ol class="home-grid steps">
         <li class="card"><h3>Upload</h3><p class="muted">Add a PDF, TXT or Markdown file, up to 10 MB.</p></li>
         <li class="card"><h3>Ask</h3><p class="muted">Type your question the way you would ask a colleague.</p></li>
         <li class="card"><h3>Verify</h3><p class="muted">Read the answer and check the sources listed under it.</p></li>
       </ol>
 
-      <h2 class="section-title">Why Recallix</h2>
+      <h2 id="features" class="section-title">Why Recallix</h2>
+      <p class="section-sub muted">Answers you can check, from documents only you can see.</p>
       <div class="home-grid">
         <div class="card"><h3>Grounded answers</h3><p class="muted">Answers are based on your documents. If something is not there, it says so.</p></div>
         <div class="card"><h3>Source citations</h3><p class="muted">Every answer points back to the document it used.</p></div>
@@ -133,15 +139,28 @@
       </div>
 
       <footer class="site-footer">
-        <p class="footer-note">Recallix is built with Java, Spring Boot, Spring AI and PGVector.</p>
-        <div class="footer-row">
-          <span>Copyright © 2026 Recallix. All rights reserved.</span>
-          <nav class="footer-links" aria-label="Footer">
-            <a href="#/">Home</a>
+        <div class="footer-cols">
+          <div class="footer-about">
+            <a class="brand" href="#/">
+              <img class="brand-logo" src="assets/logo-mark.png" alt="" width="36" height="36">
+              <span class="brand-name">Recallix</span>
+            </a>
+            <p>Ask your documents questions and get answers with their sources.</p>
+          </div>
+          <nav aria-label="Product">
+            <h3>Product</h3>
+            <a href="#/" data-scroll="how">How it works</a>
+            <a href="#/" data-scroll="features">Features</a>
+          </nav>
+          <nav aria-label="Your account">
+            <h3>Account</h3>
             <a href="#/signin">Log in</a>
             <a href="#/signup">Sign up</a>
           </nav>
-          <span class="footer-country">India</span>
+        </div>
+        <div class="footer-row">
+          <span>Copyright © 2026 Recallix. All rights reserved.</span>
+          <span>India</span>
         </div>
       </footer>
     </section>

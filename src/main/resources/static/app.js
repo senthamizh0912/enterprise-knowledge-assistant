@@ -735,6 +735,17 @@
 
     $('history-more').addEventListener('click', () => loadHistory(false));
     window.addEventListener('hashchange', showRoute);
+
+    // Menu links that jump to a part of the home page. The address bar uses # for routing,
+    // so these scroll by script.
+    for (const link of document.querySelectorAll('[data-scroll]')) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (location.hash !== '#/') history.pushState(null, '', '#/');
+        showRoute();
+        $(link.dataset.scroll).scrollIntoView({ behavior: 'smooth' });
+      });
+    }
   }
 
   // Free hosting puts the backend to sleep after a while. A cheap request on page load starts it
