@@ -21,8 +21,17 @@
   <button id="intro-skip" class="intro-skip" type="button">Skip</button>
 </div>
 
-<div id="wake-banner" class="banner" role="status" hidden>
-  The server may be waking up (free hosting). The first request after a quiet period can take up to a minute.
+<!-- Thin bar shown along the top when a request takes a while. -->
+<div id="progress" class="progress" aria-hidden="true" hidden></div>
+
+<!-- Loading screen: visible while the app starts and while signing in. -->
+<div id="loader" class="loader" role="status">
+  <div class="loader-mark">
+    <img src="assets/logo-mark.png" alt="" width="64" height="64">
+  </div>
+  <p class="loader-name">Recallix</p>
+  <p id="loader-text" class="loader-text">Loading your workspace…</p>
+  <div class="loader-bar"><span></span></div>
 </div>
 
 <div class="shell">

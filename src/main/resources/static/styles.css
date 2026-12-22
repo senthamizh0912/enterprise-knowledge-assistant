@@ -3,50 +3,59 @@
 /* ================================================================ tokens */
 
 :root {
-  --bg: #f5f5f2;
+  /* Colours taken from the logo: violet -> blue -> cyan */
+  --brand-violet: #4527d9;
+  --brand-blue: #2563eb;
+  --brand-cyan: #0a7cc9;
+  --grad: linear-gradient(135deg, var(--brand-violet), var(--brand-blue) 55%, var(--brand-cyan));
+  --grad-text: linear-gradient(100deg, #4527d9, #2563eb 55%, #0a7cc9);
+  --glow-a: rgba(69, 39, 217, 0.13);
+  --glow-b: rgba(14, 165, 233, 0.13);
+  --bg: #f4f6fd;
   --surface: #ffffff;
-  --surface-2: #f0f0ec;
-  --text: #17191f;
-  --muted: #63677a;
-  --border: #e4e4de;
-  --accent: #0f766e;
-  --accent-hover: #0b5f58;
+  --surface-2: #edf0fb;
+  --text: #121634;
+  --muted: #586086;
+  --border: #dde2f4;
+  --accent: #3b37d6;
   --accent-text: #ffffff;
-  --accent-soft: #e3f2ef;
+  --accent-soft: #e8e9fd;
   --danger: #b42318;
   --danger-soft: #fdecea;
   --ok: #067647;
   --ok-soft: #e7f6ee;
   --warn: #93370d;
   --warn-soft: #fff4e5;
-  --info-soft: #eaf3f8;
-  --r-sm: 8px;
-  --r: 14px;
-  --r-lg: 20px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 18px rgba(16, 24, 40, 0.06);
-  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  --info-soft: #e6f3fd;
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 22px;
+  --shadow: 0 1px 2px rgba(30, 27, 110, 0.06), 0 10px 30px rgba(30, 27, 110, 0.08);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1214;
-    --surface: #171b1e;
-    --surface-2: #1e2327;
-    --text: #e9ecee;
-    --muted: #9aa3a8;
-    --border: #2a3136;
-    --accent: #2dd4bf;
-    --accent-hover: #5eead4;
-    --accent-text: #0b1513;
-    --accent-soft: #133331;
+    --grad-text: linear-gradient(100deg, #a594ff, #6ea8ff 55%, #4fd6ff);
+    --glow-a: rgba(88, 56, 245, 0.24);
+    --glow-b: rgba(20, 170, 240, 0.16);
+    --bg: #090b1a;
+    --surface: #11142a;
+    --surface-2: #191d3a;
+    --text: #eceeff;
+    --muted: #9ba2cc;
+    --border: #272c52;
+    --accent: #6fb4ff;
+    --accent-text: #07102a;
+    --accent-soft: #1c2352;
     --danger: #ff9a8f;
-    --danger-soft: #3a1d1d;
+    --danger-soft: #3a1d2a;
     --ok: #6ee7a8;
-    --ok-soft: #14301f;
+    --ok-soft: #12302c;
     --warn: #fdba74;
-    --warn-soft: #3a2a14;
-    --info-soft: #17262f;
-    --shadow: none;
+    --warn-soft: #3a2a1c;
+    --info-soft: #152647;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -60,7 +69,11 @@ html { font-size: 16px; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(60rem 40rem at 8% -10%, var(--glow-a), transparent 65%),
+    radial-gradient(55rem 40rem at 105% 105%, var(--glow-b), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.55;
@@ -122,21 +135,6 @@ a { color: var(--accent); }
   line-height: 1.15;
 }
 
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
-}
-
-.brand-mark-lg { width: 48px; height: 48px; border-radius: 14px; font-size: 1rem; }
 .brand-logo { width: 36px; height: 36px; flex-shrink: 0; display: block; object-fit: contain; }
 .brand-logo-lg { width: 48px; height: 48px; }
 #nav { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
@@ -196,14 +194,6 @@ a { color: var(--accent); }
 }
 
 .main > section { max-width: 960px; margin: 0 auto; }
-
-.banner {
-  background: var(--warn-soft);
-  color: var(--warn);
-  padding: 0.6rem 1rem;
-  text-align: center;
-  font-size: 0.92rem;
-}
 
 .page-head { margin-bottom: 1.25rem; }
 .page-head h1 { margin-bottom: 0.2rem; }
@@ -340,8 +330,8 @@ input[type="file"]::file-selector-button {
   padding: 0.5rem 0.9rem;
   border: none;
   border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--grad);
+  color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -368,8 +358,8 @@ input[type="file"]::file-selector-button {
 
 .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
 
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-primary { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(55, 60, 220, 0.35); }
+.btn-primary:hover:not(:disabled) { border-color: transparent; filter: brightness(1.12); }
 
 .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; color: var(--text); }
@@ -551,17 +541,11 @@ td.title { font-weight: 600; }
 
 /* Assistant avatar, drawn with CSS so app.js needs no change. */
 .msg-assistant::before {
-  content: "KA";
+  content: "";
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: 0.68rem;
-  font-weight: 800;
+  background: url("assets/logo-mark.png") center / contain no-repeat;
 }
 
 .bubble {
@@ -579,8 +563,8 @@ td.title { font-weight: 600; }
 }
 
 .msg-user .bubble {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--grad);
+  color: #fff;
   border-top-right-radius: 4px;
   white-space: pre-wrap;
 }
@@ -785,6 +769,96 @@ td.title { font-weight: 600; }
 .intro-done { opacity: 0; pointer-events: none; }
 /* intro.js adds this class early when the animation was already seen in this tab */
 html.intro-off .intro { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ================================================================ brand polish */
+
+.sidebar { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(14px); }
+.brand-logo { filter: drop-shadow(0 4px 12px rgba(56, 80, 235, 0.45)); }
+.brand-name,
+.auth-intro h1,
+.welcome h2,
+.page-head h1 {
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-name { font-size: 1.2rem; }
+.page-head h1 { width: fit-content; }
+
+#nav a.active { background: var(--grad); color: #fff; box-shadow: 0 6px 18px rgba(55, 60, 220, 0.35); }
+.avatar { background: var(--grad); color: #fff; }
+.feature-list li::before { background: var(--grad); color: #fff; }
+.tab.active { background: var(--grad); color: #fff; }
+
+.auth { max-width: 1040px; gap: 4rem; }
+.auth-intro h1 { font-size: 2.7rem; line-height: 1.12; }
+.auth-intro .brand-logo-lg { width: 84px; height: 84px; }
+.auth-card { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 2rem; }
+.auth-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--grad); }
+
+.welcome .brand-logo-lg { width: 76px; height: 76px; }
+.welcome h2 { font-size: 1.8rem; }
+.suggestion { position: relative; padding: 1rem 2.4rem 1rem 1.1rem; box-shadow: var(--shadow); }
+.suggestion::after { content: "→"; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--accent); }
+.suggestion:hover {
+  border-color: transparent;
+  transform: translateY(-2px);
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
+}
+
+/* ================================================================ loading */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 900; /* below the opening animation */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  text-align: center;
+  background:
+    radial-gradient(40rem 30rem at 50% 35%, var(--glow-a), transparent 70%),
+    var(--bg);
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+.loader-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-mark { position: relative; display: grid; place-items: center; width: 128px; height: 128px; }
+.loader-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 10%, var(--brand-violet), var(--brand-blue), #22c3f3);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: spin 1.1s linear infinite;
+}
+.loader-mark img { animation: breathe 2s ease-in-out infinite; filter: drop-shadow(0 6px 18px rgba(56, 80, 235, 0.55)); }
+.loader-name { margin: 0.8rem 0 0; font-size: 1.5rem; font-weight: 800; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.loader-text { margin: 0; color: var(--muted); }
+.loader-bar { width: 200px; height: 4px; margin-top: 0.8rem; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.loader-bar span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--grad); animation: slide 1.3s ease-in-out infinite; }
+
+.progress { position: fixed; top: 0; left: 0; right: 0; z-index: 800; height: 3px; overflow: hidden; }
+.progress::before { content: ""; display: block; width: 40%; height: 100%; background: var(--grad); animation: slide 1.3s ease-in-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { transform: scale(1.08); } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+@media (max-width: 860px) {
+  .auth { gap: 1.5rem; }
+  .auth-intro h1 { font-size: 1.8rem; }
+  .auth-intro .brand-logo-lg { width: 60px; height: 60px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

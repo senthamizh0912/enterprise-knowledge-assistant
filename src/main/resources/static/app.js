@@ -17,7 +17,8 @@
   const MAX_QUESTION = 1000;
   const ALLOWED_EXT = ['pdf', 'txt', 'md'];
   const HISTORY_PAGE_SIZE = 20;
-  const WAKE_DELAY_MS = 5000;
+  const SLOW_REQUEST_MS = 1500;
+  const LONG_WAIT_MS = 8000;
   const VIEWS = ['chat', 'documents', 'history'];
   const NETWORK_MESSAGE = 'Cannot reach the server. Check your connection and try again.';
 
@@ -120,15 +121,41 @@
 
   // ---------------------------------------------------------------- network
 
-  // Shows a "server is waking up" banner when a request takes longer than a few seconds.
-  async function withWakeBanner(run) {
-    const timer = setTimeout(() => { $('wake-banner').hidden = false; }, WAKE_DELAY_MS);
+  // Shows a thin progress bar when a request takes more than a moment.
+  let slowRequests = 0;
+  async function withProgress(run) {
+    let shown = false;
+    const timer = setTimeout(() => {
+      shown = true;
+      slowRequests += 1;
+      $('progress').hidden = false;
+    }, SLOW_REQUEST_MS);
     try {
       return await run();
     } finally {
       clearTimeout(timer);
-      $('wake-banner').hidden = true;
+      if (shown) slowRequests -= 1;
+      if (slowRequests === 0) $('progress').hidden = true;
     }
+  }
+
+  // ---------------------------------------------------------------- loading screen
+
+  let loaderTimer = null;
+
+  function showLoader(message) {
+    clearTimeout(loaderTimer);
+    $('loader-text').textContent = message;
+    $('loader').classList.remove('loader-done');
+    // The first visit after a quiet period takes longer, so reassure the user.
+    loaderTimer = setTimeout(() => {
+      $('loader-text').textContent = 'Almost there. The first visit takes a little longer…';
+    }, LONG_WAIT_MS);
+  }
+
+  function hideLoader() {
+    clearTimeout(loaderTimer);
+    $('loader').classList.add('loader-done');
   }
 
   async function toApiError(response, authenticated) {
@@ -163,7 +190,7 @@
 
     let response;
     try {
-      response = wake ? await withWakeBanner(send) : await send();
+      response = wake ? await withProgress(send) : await send();
     } catch (error) {
       if (error && error.name === 'AbortError') throw error;
       throw new ApiError(0, NETWORK_MESSAGE);
@@ -271,6 +298,7 @@
     setAuthError('');
     const button = $('signin-btn');
     setBusy(button, true, 'Sign in', 'Signing in…');
+    showLoader('Signing you in…');
     try {
       await doLogin($('signin-email').value.trim(), $('signin-password').value);
       $('signin-password').value = '';
@@ -282,6 +310,7 @@
       setAuthError(formatError(error));
     } finally {
       setBusy(button, false, 'Sign in', 'Signing in…');
+      hideLoader();
     }
   }
 
@@ -292,6 +321,7 @@
     setBusy(button, true, 'Create account', 'Creating account…');
     const email = $('signup-email').value.trim();
     const password = $('signup-password').value;
+    showLoader('Creating your account…');
     try {
       await api('/auth/register', {
         method: 'POST',
@@ -309,6 +339,7 @@
       setAuthError(formatError(error));
     } finally {
       setBusy(button, false, 'Create account', 'Creating account…');
+      hideLoader();
     }
   }
 
@@ -508,7 +539,7 @@
 
     let response;
     try {
-      response = await withWakeBanner(() => fetch(`${API}/chat/stream`, {
+      response = await withProgress(() => fetch(`${API}/chat/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -706,6 +737,7 @@
     wakeServer();
     state.token = loadToken();
     if (state.token) {
+      showLoader('Loading your workspace…');
       try {
         await loadUser();
       } catch (error) {
@@ -719,6 +751,7 @@
       }
     }
     showRoute();
+    hideLoader();
   }
 
   init();
