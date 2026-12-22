@@ -3,9 +3,9 @@
    Security notes:
    - Everything that comes from the server or from the AI model is inserted with textContent,
      never innerHTML, so text inside a document or an answer cannot inject HTML or scripts.
-   - The login token is kept in sessionStorage (it disappears when the tab closes). Any injected
-     script could read it, which is one more reason for the rule above and for the
-     Content-Security-Policy in index.html.
+   - The login token is kept in localStorage so the user stays signed in after closing the tab,
+     until the token expires or they sign out. Any injected script could read it, which is one
+     more reason for the rule above and for the Content-Security-Policy in index.html.
    - The browser's built-in EventSource cannot send POST requests or an Authorization header,
      so streaming reads the response body with fetch() and parses the events by hand. */
 (() => {
@@ -35,15 +35,15 @@
   // ---------------------------------------------------------------- helpers
 
   function loadToken() {
-    try { return sessionStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+    try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
   }
 
   function saveToken(token) {
-    try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) { /* storage may be blocked */ }
+    try { localStorage.setItem(TOKEN_KEY, token); } catch (e) { /* storage may be blocked */ }
   }
 
   function clearToken() {
-    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* storage may be blocked */ }
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* storage may be blocked */ }
   }
 
   // Builds an element. Text always goes through textContent.
@@ -693,17 +693,29 @@
     window.addEventListener('hashchange', showRoute);
   }
 
+  // Free hosting puts the backend to sleep after a while. A cheap request on page load starts it
+  // waking up while the user is still looking at the sign-in screen.
+  function wakeServer() {
+    if (!window.APP_CONFIG || !window.APP_CONFIG.API_BASE) return;
+    fetch(window.APP_CONFIG.API_BASE + '/actuator/health', { cache: 'no-store' }).catch(() => {});
+  }
+
   async function init() {
     wireEvents();
     updateCount();
+    wakeServer();
     state.token = loadToken();
     if (state.token) {
       try {
         await loadUser();
       } catch (error) {
-        state.token = null;
+        // Only throw the token away when the server says it is no longer valid (401 clears it
+        // already). If the server was just asleep or unreachable, keep it for the next visit.
         state.user = null;
-        clearToken();
+        if (error && (error.status === 401 || error.status === 403)) {
+          state.token = null;
+          clearToken();
+        }
       }
     }
     showRoute();
