@@ -777,9 +777,11 @@ td.title { font-weight: 600; }
 .intro-doc:nth-child(6) { --x: 100px; --y: 200px; --r: -12deg; animation-delay: 0.5s; }
 
 .intro-logo {
+  width: 140px;
+  height: 140px;
   z-index: 1;
   opacity: 0;
-  filter: drop-shadow(0 10px 34px rgba(56, 80, 235, 0.65));
+  filter: drop-shadow(0 6px 18px rgba(56, 80, 235, 0.4));
   animation: logo-in 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) 1.15s forwards;
 }
 /* Two pulses of light as the logo appears */
