@@ -34,6 +34,18 @@
   <div class="loader-bar"><span></span></div>
 </div>
 
+<!-- Public header, shown only when signed out. -->
+<header id="site-header" class="site-header" hidden>
+  <a class="brand" href="#/">
+    <img class="brand-logo" src="assets/logo-mark.png" alt="" width="36" height="36">
+    <span class="brand-name">Recallix</span>
+  </a>
+  <nav class="site-actions" aria-label="Account">
+    <a class="btn btn-ghost btn-sm" href="#/signin">Log in</a>
+    <a class="btn btn-primary btn-sm" href="#/signup">Sign up</a>
+  </nav>
+</header>
+
 <div class="shell">
 
   <!-- Sidebar (desktop) / top bar (phone). Kept id="topbar" because app.js shows and hides it. -->
@@ -69,6 +81,49 @@
   </aside>
 
   <main id="main" class="main">
+
+    <!-- Home page, for visitors who are not signed in -->
+    <section id="view-home" class="home" hidden>
+      <div class="hero">
+        <div>
+          <p class="eyebrow">AI-powered document search</p>
+          <h1>Stop scrolling through files. Just ask.</h1>
+          <p class="lead">Recallix reads your policies, manuals and notes, then answers your questions in plain English and shows where each answer came from.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/signup">Get started free</a>
+            <a class="btn" href="#/signin">I have an account</a>
+          </div>
+        </div>
+        <figure class="card demo">
+          <figcaption class="muted">Example</figcaption>
+          <p class="demo-q">How long do I have to return an item?</p>
+          <p class="demo-a">You have 30 days from delivery to return most items.</p>
+          <div class="chips"><span class="chip">Return Policy</span></div>
+        </figure>
+      </div>
+
+      <h2 class="section-title">How it works</h2>
+      <ol class="home-grid steps">
+        <li class="card"><h3>Upload</h3><p class="muted">Add a PDF, TXT or Markdown file, up to 10 MB.</p></li>
+        <li class="card"><h3>Ask</h3><p class="muted">Type your question the way you would ask a colleague.</p></li>
+        <li class="card"><h3>Verify</h3><p class="muted">Read the answer and check the sources listed under it.</p></li>
+      </ol>
+
+      <h2 class="section-title">Why Recallix</h2>
+      <div class="home-grid">
+        <div class="card"><h3>Grounded answers</h3><p class="muted">Answers are based on your documents. If something is not there, it says so.</p></div>
+        <div class="card"><h3>Source citations</h3><p class="muted">Every answer points back to the document it used.</p></div>
+        <div class="card"><h3>Private by account</h3><p class="muted">Other users cannot search or open your documents.</p></div>
+      </div>
+
+      <div class="card cta">
+        <h2>Ready to try it?</h2>
+        <p class="muted">This demo uses a free hosted AI model, so please do not upload confidential documents.</p>
+        <a class="btn btn-primary" href="#/signup">Create an account</a>
+      </div>
+
+      <footer class="site-footer muted">Recallix · Built with Java, Spring Boot, Spring AI and PGVector</footer>
+    </section>
 
     <!-- Sign in / Sign up -->
     <section id="view-auth" class="auth" hidden>

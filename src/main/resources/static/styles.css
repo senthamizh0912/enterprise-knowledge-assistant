@@ -862,3 +862,58 @@ html.intro-off .intro { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ================================================================ home page */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+.site-actions { display: flex; gap: 0.5rem; }
+.site-header:not([hidden]) + .shell { min-height: calc(100dvh - 68px); }
+.site-header:not([hidden]) + .shell .auth { min-height: calc(100dvh - 68px - 3rem); }
+a.btn { text-decoration: none; }
+
+.main > section.home { max-width: 1080px; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; padding: 3.5rem 0; }
+.eyebrow { margin: 0 0 0.75rem; color: var(--accent); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; margin-bottom: 1rem; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.demo { margin: 0; padding: 1.5rem; }
+.demo-q { width: fit-content; margin: 0.75rem 0 0.75rem auto; padding: 0.7rem 1rem; border-radius: var(--r); background: var(--grad); color: #fff; }
+.demo-a { margin: 0; padding: 0.8rem 1rem; border-radius: var(--r); background: var(--surface-2); }
+.section-title { margin: 2rem 0 1rem; text-align: center; font-size: 1.5rem; }
+.home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.home-grid .card { margin: 0; }
+.home-grid h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.home-grid p { margin: 0; }
+.steps { counter-reset: step; }
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--grad);
+  color: #fff;
+  font-weight: 800;
+}
+.cta { margin-top: 2.5rem; padding: 2rem; text-align: center; }
+.site-footer { padding: 1rem 0; text-align: center; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 1.75rem; padding: 1.5rem 0; }
+  .home-grid { grid-template-columns: 1fr; }
+}

@@ -232,8 +232,10 @@
     $('history-list').replaceChildren();
     $('docs-body').replaceChildren();
     setStreaming(false);
-    setAuthError(message || '');
+    // An expired session goes to the sign-in form; a normal sign out goes to the home page.
+    history.replaceState(null, '', message ? '#/signin' : '#/');
     showRoute();
+    setAuthError(message || '');
   }
 
   // ---------------------------------------------------------------- routing
@@ -250,10 +252,21 @@
 
   function showRoute() {
     const loggedIn = Boolean(state.token && state.user);
+    const hash = location.hash.replace(/^#\//, '');
+    const authPage = hash === 'signin' || hash === 'signup';
+
+    // A signed-in user has no use for the home or sign-in pages, so move them to the chat.
+    if (loggedIn && !VIEWS.includes(hash)) history.replaceState(null, '', '#/chat');
     const route = routeFromHash();
 
     $('topbar').hidden = !loggedIn;
-    $('view-auth').hidden = loggedIn;
+    $('site-header').hidden = loggedIn;
+    $('view-home').hidden = loggedIn || authPage;
+    $('view-auth').hidden = loggedIn || !authPage;
+    if (!loggedIn) {
+      if (authPage) switchTab(hash);
+      window.scrollTo(0, 0);
+    }
     for (const name of VIEWS) $(`view-${name}`).hidden = !loggedIn || name !== route;
 
     for (const link of document.querySelectorAll('#nav a')) {
@@ -677,8 +690,8 @@
   // ---------------------------------------------------------------- start
 
   function wireEvents() {
-    $('tab-signin').addEventListener('click', () => switchTab('signin'));
-    $('tab-signup').addEventListener('click', () => switchTab('signup'));
+    $('tab-signin').addEventListener('click', () => go('signin'));
+    $('tab-signup').addEventListener('click', () => go('signup'));
     $('form-signin').addEventListener('submit', onSignIn);
     $('form-signup').addEventListener('submit', onSignUp);
     $('signout').addEventListener('click', () => signOut(''));
