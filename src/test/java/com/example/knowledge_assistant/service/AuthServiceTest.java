@@ -12,6 +12,7 @@ import com.example.knowledge_assistant.exception.UnauthorizedException;
 import com.example.knowledge_assistant.model.User;
 import com.example.knowledge_assistant.repository.UserRepository;
 import com.example.knowledge_assistant.security.JwtService;
+import com.example.knowledge_assistant.security.LoginAttemptService;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +22,8 @@ class AuthServiceTest {
     private final UserRepository userRepository = mock(UserRepository.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final JwtService jwtService = mock(JwtService.class);
-    private final AuthService service = new AuthService(userRepository, passwordEncoder, jwtService);
+    private final AuthService service = new AuthService(
+            userRepository, passwordEncoder, jwtService, new LoginAttemptService());
 
     @Test
     void unknownEmailStillRunsAPasswordCheckSoTimingDoesNotRevealIt() {
