@@ -28,7 +28,7 @@ class ChatHistoryServiceTest {
         UUID userId = UUID.randomUUID();
         UUID documentId = UUID.randomUUID();
         var response = new ChatResponse("Full refund within 30 days.",
-                List.of(new SourceResponse("doc-1", "Refund Policy", 1, 0)));
+                List.of(new SourceResponse("doc-1", "Refund Policy", 1, 0, null)));
 
         service.record(userId, documentId, "Refund for damaged items?", response);
 

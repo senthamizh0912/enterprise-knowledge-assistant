@@ -18,6 +18,26 @@
   const ALLOWED_EXT = ['pdf', 'txt', 'md'];
   const HISTORY_PAGE_SIZE = 20;
   const SLOW_REQUEST_MS = 1500;
+
+  // A made-up policy so visitors can try the app without a file of their own.
+  const SAMPLE_TITLE = 'Sample Store Return Policy';
+  const SAMPLE_TEXT = [
+    'Maple Lane Store Return Policy (fictional sample document)',
+    '',
+    'Return window',
+    'Most items can be returned within 30 days of delivery. Electronics must be returned within 15 days.',
+    '',
+    'Refund timelines',
+    'Credit card refunds take 3 to 5 business days.',
+    'Debit card refunds take 7 to 10 business days.',
+    'Store credit is added immediately.',
+    '',
+    'Fees',
+    'Opened electronics have a 10 percent restocking fee. Return shipping is free for damaged items and costs 99 rupees otherwise.',
+    '',
+    'Exceptions',
+    'Gift cards and Final Sale items cannot be returned. A Final Sale item that arrives damaged can still be replaced.',
+  ].join('\n');
   const LONG_WAIT_MS = 8000;
   const VIEWS = ['chat', 'documents', 'history'];
   const NETWORK_MESSAGE = 'Cannot reach the server. Check your connection and try again.';
@@ -225,6 +245,7 @@
     state.token = null;
     state.user = null;
     state.documents = null;
+    recentQuestions = [];
     state.historyPage = 0;
     state.historyDone = false;
     clearToken();
@@ -446,7 +467,34 @@
     await loadDocuments(); // a failed upload still leaves a FAILED row worth showing
   }
 
+  // ---------------------------------------------------------------- sample document
+
+  async function addSampleDocument(button) {
+    const label = button.textContent;
+    await ensureDocuments();
+    if ((state.documents || []).some((doc) => doc.title === SAMPLE_TITLE && doc.status === 'INGESTED')) {
+      toast('The sample is already in your documents.', 'success');
+      return;
+    }
+    const form = new FormData();
+    form.append('file', new File([SAMPLE_TEXT], 'sample-return-policy.txt', { type: 'text/plain' }));
+    setBusy(button, true, label, 'Adding sample…');
+    try {
+      const query = new URLSearchParams({ title: SAMPLE_TITLE });
+      await api(`/documents/upload?${query}`, { method: 'POST', body: form, wake: false });
+      toast('Sample added. Ask: how long do refunds take?', 'success');
+    } catch (error) {
+      reportError(error);
+    } finally {
+      setBusy(button, false, label, 'Adding sample…');
+    }
+    await loadDocuments();
+    renderDocSelect();
+  }
+
   // ---------------------------------------------------------------- chat
+
+  let recentQuestions = [];
 
   function renderDocSelect() {
     const select = $('chat-doc');
@@ -468,14 +516,39 @@
 
   function renderSourceChips(container, sources) {
     container.replaceChildren();
-    const seen = new Set();
+    // One chip per document page, holding every passage that was used from it.
+    const pages = new Map();
     for (const source of Array.isArray(sources) ? sources : []) {
       const key = `${source.documentId}|${source.page}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const label = `${source.documentTitle || 'Document'} · page ${source.page ?? '?'}`;
-      container.append(el('span', { className: 'chip', text: label }));
+      if (!pages.has(key)) {
+        const label = `${source.documentTitle || 'Document'} · page ${source.page ?? '?'}`;
+        pages.set(key, { label, passages: [] });
+      }
+      if (source.text) pages.get(key).passages.push(source.text);
     }
+
+    const panel = el('div', { className: 'passage' });
+    panel.hidden = true;
+    let open = null;
+    for (const { label, passages } of pages.values()) {
+      if (!passages.length) { // saved history keeps titles only
+        container.append(el('span', { className: 'chip', text: label }));
+        continue;
+      }
+      const chip = el('button', {
+        className: 'chip chip-btn', text: label, attrs: { type: 'button', 'aria-expanded': 'false' },
+      });
+      chip.addEventListener('click', () => {
+        const closing = open === chip;
+        if (open) open.setAttribute('aria-expanded', 'false');
+        open = closing ? null : chip;
+        chip.setAttribute('aria-expanded', String(!closing));
+        panel.textContent = passages.join('\n\n…\n\n');
+        panel.hidden = closing;
+      });
+      container.append(chip);
+    }
+    if (container.querySelector('.chip-btn')) container.append(panel);
     container.hidden = container.childElementCount === 0;
   }
 
@@ -549,6 +622,7 @@
   async function streamAnswer(question, documentId, view, signal) {
     const payload = { question };
     if (documentId) payload.documentId = documentId;
+    if (recentQuestions.length) payload.previousQuestion = recentQuestions.join(' ').slice(-1000);
 
     let response;
     try {
@@ -631,6 +705,8 @@
     setStreaming(true);
     try {
       await streamAnswer(question, documentId, view, controller.signal);
+      // Remember the last two questions so follow-ups are understood
+      recentQuestions = [...recentQuestions, question].slice(-2);
     } catch (error) {
       if (error.name === 'AbortError') view.note('Stopped.');
       else if (!error.handled) view.fail(formatError(error));
@@ -642,6 +718,7 @@
   }
 
   function newChat() {
+    recentQuestions = [];
     if (state.streamAbort) state.streamAbort.abort();
     $('messages').replaceChildren();
     $('chat-input').focus();
@@ -735,6 +812,11 @@
 
     $('history-more').addEventListener('click', () => loadHistory(false));
     window.addEventListener('hashchange', showRoute);
+
+    for (const button of document.querySelectorAll('.sample-btn')) {
+      button.addEventListener('click', () => addSampleDocument(button));
+    }
+    $('chat-doc').addEventListener('change', () => { recentQuestions = []; });
 
     // Menu links that jump to a part of the home page. The address bar uses # for routing,
     // so these scroll by script.

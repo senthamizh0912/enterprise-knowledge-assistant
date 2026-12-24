@@ -4,7 +4,9 @@ import com.example.knowledge_assistant.config.RetrievalConfig;
 import com.example.knowledge_assistant.model.Role;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,27 @@ public class RetrievalService {
     private final RetrievalConfig config;
 
     public List<Document> search(String question, AuthenticatedUser caller, UUID documentId) {
+        return inDocumentOrder(find(question, caller, documentId));
+    }
+
+    /**
+     * For a follow-up question. Searches twice, with the new question alone and together with
+     * the earlier one, then takes results from both in turn. A change of topic still works.
+     */
+    public List<Document> searchFollowUp(String question, String previous,
+                                         AuthenticatedUser caller, UUID documentId) {
+        List<Document> alone = find(question, caller, documentId);
+        List<Document> together = find(previous + " " + question, caller, documentId);
+
+        Map<String, Document> merged = new LinkedHashMap<>();
+        for (int i = 0; i < Math.max(alone.size(), together.size()); i++) {
+            if (i < together.size()) merged.putIfAbsent(together.get(i).getId(), together.get(i));
+            if (i < alone.size()) merged.putIfAbsent(alone.get(i).getId(), alone.get(i));
+        }
+        return inDocumentOrder(merged.values().stream().limit(config.getTopK()).toList());
+    }
+
+    private List<Document> find(String question, AuthenticatedUser caller, UUID documentId) {
         SearchRequest.Builder request = SearchRequest.builder()
                 .query(question)
                 .topK(config.getTopK())
@@ -40,7 +63,7 @@ public class RetrievalService {
                 results.size(), config.getTopK(), config.getSimilarityThreshold(),
                 results.stream().map(d -> d.getMetadata().get("chunkIndex")).toList(),
                 results.stream().map(Document::getScore).toList());
-        return inDocumentOrder(results);
+        return results;
     }
 
     // A paragraph often depends on the heading in the chunk before it. Reading the chunks
