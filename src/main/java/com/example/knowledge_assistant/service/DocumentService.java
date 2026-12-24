@@ -88,6 +88,7 @@ public class DocumentService {
         try {
             chunksCreated = ingestionService.ingest(saved.getId(), owner.getId(), saved.getTitle(), file);
         } catch (RuntimeException e) {
+            removePartialChunks(saved.getId());
             saved.setStatus(DocumentStatus.FAILED);
             documentRepository.save(saved);
             log.error("Ingestion failed for document {}", saved.getId(), e);
@@ -125,6 +126,16 @@ public class DocumentService {
         ingestionService.deleteChunks(id);
         documentRepository.delete(document);
         log.info("Document deleted: id={}, by={}", id, caller.id());
+    }
+
+    // Some chunks may already be stored when ingestion stops midway. A problem while cleaning up
+    // is only logged, so it does not hide the original reason.
+    private void removePartialChunks(UUID documentId) {
+        try {
+            ingestionService.deleteChunks(documentId);
+        } catch (RuntimeException e) {
+            log.warn("Could not remove partial chunks of document {}", documentId, e);
+        }
     }
 
     private boolean isAdmin(AuthenticatedUser caller) {

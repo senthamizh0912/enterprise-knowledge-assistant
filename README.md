@@ -1,8 +1,13 @@
-# Enterprise Knowledge Assistant
+# Recallix
+
+**Enterprise Knowledge Assistant** — ask your documents, get answers with sources.
+
+**Live demo:** https://recallix-eosin.vercel.app
+(The free server sleeps when idle, so the first request can take about two minutes.)
 
 A secure **RAG (Retrieval-Augmented Generation)** backend that lets users upload their own documents (PDF, TXT, Markdown) and ask questions about them in plain English. Answers are grounded in the retrieved document text and come with **source citations**, so every answer can be checked.
 
-Built with **Java 21, Spring Boot, Spring AI, PostgreSQL + PGVector**, and runs fully on free, local tools (Ollama) — with an optional Google Gemini profile for faster answers.
+Built with **Java 21, Spring Boot, Spring AI, PostgreSQL + PGVector**, and uses only free tools: Ollama on your own machine, or Google Gemini for the live demo.
 
 ![CI](https://github.com/senthamizh0912/enterprise-knowledge-assistant/actions/workflows/ci.yml/badge.svg)
 
@@ -20,15 +25,18 @@ This project fixes that with RAG: it finds the most relevant parts of *your* doc
 
 - **Authentication** — registration and login with BCrypt-hashed passwords and stateless JWT tokens
 - **Roles** — `USER` and `ADMIN`, enforced with Spring Security
-- **Per-user document ownership** — users can only see, search and delete their own documents
+- **Per-user document ownership** — users can only see, search and delete their own documents (an `ADMIN` can access all)
 - **Document upload** — PDF, TXT and Markdown, validated for type and size (10 MB limit)
 - **Ingestion pipeline** — text extraction (PDFBox), line-preserving chunking with overlap, embeddings, storage in PGVector
 - **RAG chat** — semantic search scoped to the user's documents, grounded prompt, answer + citations
 - **Precise citations** — a `SourceSelector` step keeps only the chunks the answer actually used (typically 1–2 instead of 5)
+- **Click-to-view sources** — open a source to read the exact text behind an answer
+- **Follow-up questions** — the previous question is used to find the right text
+- **Sample document** — try the app without having a file ready
 - **Streaming answers** — Server-Sent Events (SSE) endpoint
 - **Chat history** — every question, answer and its sources are saved
 - **Simple web frontend** — served by Spring Boot at `/index.html`
-- **Production hardening** — rate limiting, `prod` profile with Swagger toggle, security-event logging (unsuccessful logins, invalid JWTs, access denied), consistent JSON error responses
+- **Production hardening** — rate limiting, per-account login limit, cleanup of unfinished uploads, `prod` profile with Swagger toggle, security-event logging (unsuccessful logins, invalid JWTs, access denied), consistent JSON error responses
 - **Evaluation harness** — a fixed question set to measure answer quality (see [Evaluation](#evaluation))
 - **Docker Compose** setup and **GitHub Actions CI**
 
@@ -46,6 +54,28 @@ This project fixes that with RAG: it finds the most relevant parts of *your* doc
 | API docs | springdoc-openapi (Swagger UI) |
 | Testing | JUnit 5, Mockito, MockMvc |
 | DevOps | Docker, Docker Compose, GitHub Actions, Spring Boot Actuator |
+
+---
+
+## Live deployment
+
+| Part | Hosting (free plan) |
+|------|---------------------|
+| Frontend | Vercel — https://recallix-eosin.vercel.app |
+| Backend (Docker) | Render — https://recallix-w8hc.onrender.com/actuator/health |
+| Database (PostgreSQL + PGVector) | Supabase |
+| Chat and embeddings | Google Gemini API |
+
+Environment variables set on Render:
+
+| Variable | Purpose |
+|----------|---------|
+| `SPRING_PROFILES_ACTIVE` | `prod,gemini` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Supabase connection (pooler) |
+| `DB_SSLMODE` | `require`, so the database connection is always encrypted |
+| `JWT_SECRET` | Base64 secret used to sign tokens |
+| `GEMINI_API_KEY` | Google AI Studio key |
+| `ALLOWED_ORIGINS` | The frontend address, for CORS |
 
 ---
 
@@ -96,6 +126,8 @@ Prompt-injection protection: system instructions and user content are kept in se
 | DELETE | `/api/v1/documents/{id}` | User | Delete a document and its vectors |
 | POST | `/api/v1/chat` | User | Ask a question, get answer + sources |
 | POST | `/api/v1/chat/stream` | User | Same, streamed with SSE |
+| GET | `/api/v1/chat/history` | User | Your past questions and answers |
+| GET | `/api/v1/admin/users` | Admin | List users |
 | GET | `/actuator/health` | Public | Health check |
 | GET | `/swagger-ui/index.html` | Public (toggle in prod) | Interactive API docs |
 
@@ -107,7 +139,8 @@ Authorization: Bearer <access-token>
 Content-Type: application/json
 
 {
-  "question": "How long does a refund take for a credit card payment?"
+  "question": "How long does a refund take for a credit card payment?",
+  "previousQuestion": "What is the return policy?"
 }
 ```
 
@@ -118,11 +151,19 @@ Content-Type: application/json
   "data": {
     "answer": "Refunds to a credit card take 3–5 business days after the return is processed.",
     "sources": [
-      { "documentTitle": "Amazon Return Policy", "chunkIndex": 2 }
+      {
+        "documentId": "3f1c2a9e-0000-0000-0000-000000000000",
+        "documentTitle": "Amazon Return Policy",
+        "pageNumber": 1,
+        "chunkIndex": 2,
+        "text": "...the passage the answer came from..."
+      }
     ]
   }
 }
 ```
+
+`previousQuestion` is optional and only used for follow-ups.
 
 If the information isn't in the user's documents, the answer is:
 `"I could not find this information in the available documents."`
@@ -160,9 +201,16 @@ ollama pull nomic-embed-text
 DB_NAME=knowledge
 DB_USERNAME=admin
 DB_PASSWORD=change-me
-JWT_SECRET=replace-with-a-long-random-secret-at-least-32-characters
+# Must be Base64. Create one with: openssl rand -base64 64   (put it on one line)
+JWT_SECRET=your-base64-secret-here
 # Optional, only for the Gemini profiles:
 GEMINI_API_KEY=your-google-ai-studio-key
+```
+
+On Windows PowerShell you can create the secret with:
+
+```powershell
+$b = New-Object byte[] 64; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 ```
 
 `.env` is listed in `.gitignore` — never commit it.
@@ -217,17 +265,20 @@ Answer quality is measured with a small evaluation harness (`eval/EvalRunner.jav
 | After chunking, retrieval and prompt tuning, `llama3.2` | 23/27 | — |
 | Same pipeline, Gemini 3.5 Flash Lite chat (~1 s/answer) | 25–26 / 26 | 9/10 |
 
-The biggest improvements came from line-preserving chunking (keeps table rows together), sorting PDF text by position, returning retrieved chunks in document order, and a temperature of 0.
+The biggest improvements came from line-preserving chunking (keeps table rows together), sorting PDF text by position, returning retrieved chunks in document order, and a low temperature.
 
 ---
 
 ## Testing
 
 ```bash
+docker compose up -d db
 ./mvnw test
 ```
 
-58 tests covering text extraction, chunking, ingestion, retrieval, the chat service, security rules (public vs. protected endpoints, ownership checks), controllers (MockMvc) and static page access.
+Some tests need the database, so start it first.
+
+64 tests covering text extraction, chunking, ingestion, retrieval, the chat service, security rules (public vs. protected endpoints, ownership checks), controllers (MockMvc) and static page access.
 
 CI runs the full test suite and builds the Docker image on every push via GitHub Actions.
 
@@ -242,18 +293,18 @@ enterprise-knowledge-assistant/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/knowledge_assistant/
-│   │   │   ├── ai/           # Ingestion, retrieval, prompt building, source selection
-│   │   │   ├── config/       # Security, OpenAPI, retrieval settings
+│   │   │   ├── ai/           # Prompt building
+│   │   │   ├── config/       # Security, CORS, AI, OpenAPI, retrieval settings
 │   │   │   ├── controller/   # REST endpoints
 │   │   │   ├── dto/          # Request and response objects
 │   │   │   ├── exception/    # Global exception handler and custom exceptions
 │   │   │   ├── model/        # JPA entities (User, Document, ChatMessage)
 │   │   │   ├── repository/   # Spring Data repositories
 │   │   │   ├── security/     # JWT service, JWT filter, rate limiting
-│   │   │   ├── service/      # Business logic
-│   │   │   └── util/         # Text extraction and chunking helpers
+│   │   │   ├── service/      # Business logic (ingestion, retrieval, chat, documents)
+│   │   │   └── util/         # Chunking, input cleaning, source selection
 │   │   └── resources/
-│   │       ├── static/       # Frontend (index.html, styles.css, app.js)
+│   │       ├── static/       # Frontend (HTML, CSS, JavaScript, images)
 │   │       └── application*.yml
 │   └── test/                 # Unit and integration tests
 ├── Dockerfile
@@ -269,7 +320,8 @@ enterprise-knowledge-assistant/
 - Stateless JWT authentication; secret read from an environment variable
 - Every document query and every vector search is filtered by the owner's user ID
 - File type and size validated before processing
-- Rate limiting on the API
+- Rate limiting on the API, plus at most 5 login attempts per account in 15 minutes
+- Database connection encrypted in production (`DB_SSLMODE=require`)
 - Security events logged: unsuccessful logins, invalid tokens, access denied, unauthenticated requests
 - No secrets in source control — all sensitive values come from environment variables
 
@@ -282,7 +334,8 @@ enterprise-knowledge-assistant/
 - Hybrid search (keyword + vector)
 - Answer feedback buttons feeding back into the evaluation set
 - Admin dashboard and audit logs
-- Live cloud deployment
+- Password reset and account deletion
+- Database migrations with Flyway
 
 ---
 

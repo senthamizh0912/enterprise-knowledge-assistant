@@ -10,6 +10,7 @@ import com.example.knowledge_assistant.model.Role;
 import com.example.knowledge_assistant.model.User;
 import com.example.knowledge_assistant.repository.UserRepository;
 import com.example.knowledge_assistant.security.JwtService;
+import com.example.knowledge_assistant.security.LoginAttemptService;
 import jakarta.annotation.PostConstruct;
 import java.util.Locale;
 import java.util.UUID;
@@ -27,6 +28,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptService loginAttempts;
 
     // A real BCrypt hash of a random value. It is only used to spend the same time
     // on unknown emails as on real ones. Not final, so it is not a constructor argument.
@@ -62,6 +64,8 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
+        loginAttempts.recordAttempt(email);
+
         User user = userRepository.findByEmail(email).orElse(null);
 
         // Always run exactly one BCrypt comparison. Otherwise an unknown email answers instantly
@@ -75,6 +79,7 @@ public class AuthService {
             throw new UnauthorizedException("Invalid email or password");
         }
 
+        loginAttempts.loginSucceeded(email);
         log.info("User logged in: id={}", user.getId());
         return LoginResponse.bearer(jwtService.generateToken(user), jwtService.getExpirationSeconds());
     }

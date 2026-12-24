@@ -54,7 +54,6 @@ class StaticPagesSecurityTest {
     void introFilesAndLogoArePublic() throws Exception {
         mockMvc.perform(get("/config.js")).andExpect(status().isOk());
         mockMvc.perform(get("/intro.js")).andExpect(status().isOk());
-        mockMvc.perform(get("/assets/intro.mp4")).andExpect(status().isOk());
         mockMvc.perform(get("/assets/logo-mark.png")).andExpect(status().isOk());
     }
 
