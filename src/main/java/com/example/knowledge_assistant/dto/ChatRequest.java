@@ -10,5 +10,9 @@ public record ChatRequest(
         String question,
 
         // Optional: limit the question to one document
-        UUID documentId) {
+        UUID documentId,
+
+        // Optional: what was asked just before, so "what about debit cards?" makes sense
+        @Size(max = 1000, message = "Previous question must be at most 1000 characters")
+        String previousQuestion) {
 }

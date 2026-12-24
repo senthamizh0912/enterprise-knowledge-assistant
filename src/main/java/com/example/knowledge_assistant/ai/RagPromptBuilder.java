@@ -28,6 +28,10 @@ public class RagPromptBuilder {
 
     /** The retrieved chunks and the question go together, so the model sees them side by side. */
     public String buildUserPrompt(List<Document> chunks, String question) {
+        return buildUserPrompt(chunks, question, "");
+    }
+
+    public String buildUserPrompt(List<Document> chunks, String question, String previousQuestion) {
         StringBuilder prompt = new StringBuilder("<context>\n");
         for (Document chunk : chunks) {
             Map<String, Object> meta = chunk.getMetadata();
@@ -38,7 +42,12 @@ public class RagPromptBuilder {
                     .append(chunk.getText())
                     .append("\n\n");
         }
-        prompt.append("</context>\n\nQuestion: ").append(question);
+        prompt.append("</context>\n\n");
+        if (previousQuestion != null && !previousQuestion.isBlank()) {
+            prompt.append("Asked earlier (use only to understand what the question refers to): ")
+                    .append(previousQuestion).append("\n");
+        }
+        prompt.append("Question: ").append(question);
         return prompt.toString();
     }
 }

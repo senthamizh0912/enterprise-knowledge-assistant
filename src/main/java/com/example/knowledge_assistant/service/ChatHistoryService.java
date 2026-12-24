@@ -2,6 +2,7 @@ package com.example.knowledge_assistant.service;
 
 import com.example.knowledge_assistant.dto.ChatHistoryResponse;
 import com.example.knowledge_assistant.dto.ChatResponse;
+import com.example.knowledge_assistant.dto.SourceResponse;
 import com.example.knowledge_assistant.model.ChatMessage;
 import com.example.knowledge_assistant.repository.ChatMessageRepository;
 import java.util.List;
@@ -29,7 +30,8 @@ public class ChatHistoryService {
             message.setDocumentId(documentId);
             message.setQuestion(question);
             message.setAnswer(response.answer());
-            message.setSources(response.sources());
+            // Copy without the passage text, so a deleted document does not live on in history
+            message.setSources(response.sources().stream().map(SourceResponse::withoutText).toList());
             repository.save(message);
         } catch (RuntimeException e) {
             log.warn("Could not save chat history for user {}", userId, e);

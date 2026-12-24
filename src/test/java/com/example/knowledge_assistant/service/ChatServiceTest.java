@@ -54,7 +54,7 @@ class ChatServiceTest {
         when(retrievalService.search(anyString(), any(AuthenticatedUser.class), isNull()))
                 .thenReturn(List.of());
 
-        ChatResponse response = service.ask(new ChatRequest("What is the refund policy?", null), caller);
+        ChatResponse response = service.ask(new ChatRequest("What is the refund policy?", null, null), caller);
 
         assertEquals(RagPromptBuilder.NOT_FOUND_ANSWER, response.answer());
         assertTrue(response.sources().isEmpty());
@@ -69,7 +69,7 @@ class ChatServiceTest {
         when(chatClient.prompt(any(Prompt.class)).call().content())
                 .thenReturn("Full refund within 30 days of delivery.");
 
-        ChatResponse response = service.ask(new ChatRequest("Refund for damaged products?", null), caller);
+        ChatResponse response = service.ask(new ChatRequest("Refund for damaged products?", null, null), caller);
 
         assertEquals("Full refund within 30 days of delivery.", response.answer());
         assertEquals(1, response.sources().size());
@@ -86,7 +86,7 @@ class ChatServiceTest {
                 .thenReturn(Flux.just("Customer ", "pays."));
 
         List<ServerSentEvent<Object>> events =
-                service.askStream(new ChatRequest("Who pays?", null), caller).collectList().block();
+                service.askStream(new ChatRequest("Who pays?", null, null), caller).collectList().block();
 
         assertEquals(List.of("token", "token", "sources", "done"), eventNames(events));
         ArgumentCaptor<ChatResponse> saved = ArgumentCaptor.forClass(ChatResponse.class);
@@ -101,7 +101,7 @@ class ChatServiceTest {
                 .thenReturn(List.of());
 
         List<ServerSentEvent<Object>> events =
-                service.askStream(new ChatRequest("Who won the cricket world cup?", null), caller)
+                service.askStream(new ChatRequest("Who won the cricket world cup?", null, null), caller)
                         .collectList().block();
 
         assertEquals(List.of("token", "sources", "done"), eventNames(events));
@@ -117,9 +117,23 @@ class ChatServiceTest {
                 .thenReturn(Flux.<String>error(new RuntimeException("boom")));
 
         List<ServerSentEvent<Object>> events =
-                service.askStream(new ChatRequest("Who pays?", null), caller).collectList().block();
+                service.askStream(new ChatRequest("Who pays?", null, null), caller).collectList().block();
 
         assertEquals(List.of("error"), eventNames(events));
         verifyNoInteractions(historyService);
+    }
+
+    @Test
+    void followUpSearchesWithEarlierQuestionAndReturnsPassageText() {
+        when(retrievalService.searchFollowUp(anyString(), anyString(), any(AuthenticatedUser.class), isNull()))
+                .thenReturn(List.of(refundChunk()));
+        when(chatClient.prompt(any(Prompt.class)).call().content()).thenReturn("Within 30 days.");
+
+        ChatResponse response = service.ask(
+                new ChatRequest("And for damaged ones?", null, "What is the refund time?"), caller);
+
+        verify(retrievalService).searchFollowUp(
+                "And for damaged ones?", "What is the refund time?", caller, null);
+        assertEquals(refundChunk().getText(), response.sources().get(0).text());
     }
 }

@@ -45,7 +45,8 @@ public class ChatService {
             documentService.getDocument(documentId, caller);
         }
 
-        List<Document> chunks = retrievalService.search(question, caller, documentId);
+        String previous = InputSanitizer.clean(request.previousQuestion());
+        List<Document> chunks = findChunks(question, previous, caller, documentId);
         if (chunks.isEmpty()) {
             log.info("Chat: no relevant chunks, user={}", caller.id());
             ChatResponse notFound = new ChatResponse(RagPromptBuilder.NOT_FOUND_ANSWER, List.of());
@@ -53,7 +54,7 @@ public class ChatService {
             return notFound;
         }
 
-        String answer = chatClient.prompt(buildPrompt(chunks, question)).call().content();
+        String answer = chatClient.prompt(buildPrompt(chunks, question, previous)).call().content();
         if (answer == null || answer.isBlank()) {
             answer = RagPromptBuilder.NOT_FOUND_ANSWER;
         }
@@ -79,7 +80,8 @@ public class ChatService {
             documentService.getDocument(documentId, caller);
         }
 
-        List<Document> chunks = retrievalService.search(question, caller, documentId);
+        String previous = InputSanitizer.clean(request.previousQuestion());
+        List<Document> chunks = findChunks(question, previous, caller, documentId);
         if (chunks.isEmpty()) {
             log.info("Chat stream: no relevant chunks, user={}", caller.id());
             historyService.record(caller.id(), documentId, question,
@@ -93,7 +95,7 @@ public class ChatService {
         // Collects the pieces as they pass, so the full answer can be saved at the end
         StringBuilder collected = new StringBuilder();
 
-        Flux<ServerSentEvent<Object>> tokens = chatClient.prompt(buildPrompt(chunks, question))
+        Flux<ServerSentEvent<Object>> tokens = chatClient.prompt(buildPrompt(chunks, question, previous))
                 .stream()
                 .content()
                 .doOnNext(token -> collected.append(token))
@@ -118,11 +120,18 @@ public class ChatService {
                 });
     }
 
+    private List<Document> findChunks(String question, String previous,
+                                      AuthenticatedUser caller, UUID documentId) {
+        return previous.isEmpty()
+                ? retrievalService.search(question, caller, documentId)
+                : retrievalService.searchFollowUp(question, previous, caller, documentId);
+    }
+
     // Message objects (not template strings), so curly braces in documents cannot break the call
-    private Prompt buildPrompt(List<Document> chunks, String question) {
+    private Prompt buildPrompt(List<Document> chunks, String question, String previous) {
         return new Prompt(List.of(
                 new SystemMessage(promptBuilder.buildSystemPrompt()),
-                new UserMessage(promptBuilder.buildUserPrompt(chunks, question))));
+                new UserMessage(promptBuilder.buildUserPrompt(chunks, question, previous))));
     }
 
     // If the model said it found nothing, do not attach sources that were not used
@@ -141,7 +150,8 @@ public class ChatService {
                     String.valueOf(meta.get("documentId")),
                     String.valueOf(meta.get("title")),
                     toInt(meta.get("pageNumber")),
-                    toInt(meta.get("chunkIndex")));
+                    toInt(meta.get("chunkIndex")),
+                    chunk.getText());
         }).toList();
     }
 
