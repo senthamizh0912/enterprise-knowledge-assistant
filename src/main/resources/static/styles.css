@@ -1031,3 +1031,5 @@ a.btn { text-decoration: none; }
   white-space: pre-wrap;
 }
 .welcome .sample-btn { margin-bottom: 1rem; }
+
+html:not(.intro-off):has(#intro:not(.intro-done)) { overflow: hidden; }
