@@ -37,6 +37,10 @@ public class User {
     @Column(name = "full_name")
     private String fullName;
 
+    // Empty for accounts that sign in with a password
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
