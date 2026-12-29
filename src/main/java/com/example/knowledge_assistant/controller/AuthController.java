@@ -4,6 +4,8 @@ import com.example.knowledge_assistant.dto.ApiResponse;
 import com.example.knowledge_assistant.dto.RegisterRequest;
 import com.example.knowledge_assistant.dto.UserResponse;
 import com.example.knowledge_assistant.service.AuthService;
+import com.example.knowledge_assistant.service.GoogleAuthService;
+import com.example.knowledge_assistant.dto.GoogleLoginRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import com.example.knowledge_assistant.dto.LoginResponse;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleAuthService googleAuthService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserResponse>> register(
@@ -33,5 +36,10 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return ApiResponse.ok("Login successful", authService.login(request));
+    }
+
+    @PostMapping("/google")
+    public ApiResponse<LoginResponse> google(@Valid @RequestBody GoogleLoginRequest request) {
+        return ApiResponse.ok("Login successful", googleAuthService.login(request.credential()));
     }
 }

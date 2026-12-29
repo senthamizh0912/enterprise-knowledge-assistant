@@ -233,6 +233,10 @@
 
   async function doLogin(email, password) {
     const body = await api('/auth/login', { method: 'POST', json: { email, password }, auth: false });
+    await startSession(body);
+  }
+
+  async function startSession(body) {
     const data = unwrap(body);
     if (!data || !data.accessToken) throw new ApiError(0, 'Unexpected reply from the server.');
     state.token = data.accessToken;
@@ -344,6 +348,39 @@
       setAuthError(formatError(error));
     } finally {
       setBusy(button, false, 'Sign in', 'Signing in…');
+      hideLoader();
+    }
+  }
+
+  // Draws Google's button. Their script loads on its own, so it may be ready before or after us.
+  function setupGoogle() {
+    const clientId = window.APP_CONFIG && window.APP_CONFIG.GOOGLE_CLIENT_ID;
+    if (!clientId) return;
+    const draw = () => {
+      window.google.accounts.id.initialize({ client_id: clientId, callback: onGoogleSignIn });
+      window.google.accounts.id.renderButton($('google-btn'), {
+        theme: 'outline', size: 'large', text: 'continue_with', width: 280,
+      });
+    };
+    if (window.google && window.google.accounts) draw();
+    else window.onGoogleLibraryLoad = draw;
+  }
+
+  async function onGoogleSignIn(reply) {
+    setAuthError('');
+    showLoader('Signing you in…');
+    try {
+      const body = await api('/auth/google', {
+        method: 'POST', auth: false, json: { credential: reply.credential },
+      });
+      await startSession(body);
+      showRoute();
+    } catch (error) {
+      state.token = null;
+      state.user = null;
+      clearToken();
+      setAuthError(formatError(error));
+    } finally {
       hideLoader();
     }
   }
@@ -839,6 +876,7 @@
 
   async function init() {
     wireEvents();
+    setupGoogle();
     updateCount();
     wakeServer();
     state.token = loadToken();
