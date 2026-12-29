@@ -358,8 +358,14 @@
     if (!clientId) return;
     const draw = () => {
       window.google.accounts.id.initialize({ client_id: clientId, callback: onGoogleSignIn });
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       window.google.accounts.id.renderButton($('google-btn'), {
-        theme: 'outline', size: 'large', text: 'continue_with', width: 280,
+        theme: dark ? 'filled_black' : 'outline',
+        shape: 'pill',
+        size: 'large',
+        text: 'continue_with',
+        logo_alignment: 'center',
+        width: Math.min(360, window.innerWidth - 100), // fits small phones too
       });
     };
     if (window.google && window.google.accounts) draw();
