@@ -13,14 +13,28 @@ public final class SmallTalk {
             "(ok |okay )?(thanks|thank you|thankyou)( so much| very much)?");
     private static final Pattern GOODBYE = Pattern.compile("(bye|goodbye|good bye|see you)");
 
+    private static final Pattern ABOUT_APP = Pattern.compile(
+            "who are you|what are you|what can you do|how can you help( me)?|help");
+    private static final Pattern OWN_NAME = Pattern.compile(
+            "((say|tell me|do you know|what is|what s|whats) )?my name( please)?|who am i");
+
     private SmallTalk() {}
 
-    /** Empty when the text is a real question, including "hi, what is the refund policy?". */
-    public static Optional<String> reply(String text) {
-        String plain = text.toLowerCase(Locale.ROOT)
+    /** True for "say my name" or "who am I": the answer is in the account, not in the documents. */
+    public static boolean asksForOwnName(String text) {
+        return OWN_NAME.matcher(normalize(text)).matches();
+    }
+
+    private static String normalize(String text) {
+        return text.toLowerCase(Locale.ROOT)
                 .replaceAll("[\\p{Punct}]", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
+    }
+
+    /** Empty when the text is a real question, including "hi, what is the refund policy?". */
+    public static Optional<String> reply(String text) {
+        String plain = normalize(text);
         if (GREETING.matcher(plain).matches()) {
             return Optional.of("Hello! Ask me anything about your documents.");
         }
@@ -29,6 +43,10 @@ public final class SmallTalk {
         }
         if (GOODBYE.matcher(plain).matches()) {
             return Optional.of("Goodbye! Your documents will be here when you return.");
+        }
+        if (ABOUT_APP.matcher(plain).matches()) {
+            return Optional.of("I am Recallix. I answer questions from your uploaded documents "
+                    + "and show where each answer came from.");
         }
         return Optional.empty();
     }

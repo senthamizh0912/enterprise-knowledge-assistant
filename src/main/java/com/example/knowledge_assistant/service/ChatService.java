@@ -5,6 +5,8 @@ import com.example.knowledge_assistant.dto.ChatRequest;
 import com.example.knowledge_assistant.dto.ChatResponse;
 import com.example.knowledge_assistant.dto.DocumentResponse;
 import com.example.knowledge_assistant.model.DocumentStatus;
+import com.example.knowledge_assistant.model.User;
+import com.example.knowledge_assistant.repository.UserRepository;
 import com.example.knowledge_assistant.util.AiLimit;
 import com.example.knowledge_assistant.util.SmallTalk;
 import java.util.Optional;
@@ -39,6 +41,7 @@ public class ChatService {
     private final ChatClient chatClient;
     private final DocumentService documentService;
     private final ChatHistoryService historyService;
+    private final UserRepository userRepository;
 
     public ChatResponse ask(ChatRequest request, AuthenticatedUser caller) {
         long start = System.nanoTime();
@@ -140,6 +143,9 @@ public class ChatService {
         if (smallTalk.isPresent()) {
             return smallTalk;
         }
+        if (SmallTalk.asksForOwnName(question)) {
+            return Optional.of(nameReply(caller));
+        }
 
         List<DocumentResponse> documents = documentId == null
                 ? documentService.listDocuments(caller)
@@ -155,6 +161,15 @@ public class ChatService {
             return Optional.of("Your document is still processing. Please ask again in a moment.");
         }
         return Optional.of("Your document could not be processed. Please delete it and upload it again.");
+    }
+
+    // Looked up by the logged-in user's id, so nobody can ask for another person's name
+    private String nameReply(AuthenticatedUser caller) {
+        return userRepository.findById(caller.id())
+                .map(User::getFullName)
+                .filter(name -> !name.isBlank())
+                .map(name -> "You are signed in as " + name + ".")
+                .orElse("Your account has no name saved.");
     }
 
     private Flux<ServerSentEvent<Object>> fixedStream(String answer) {
