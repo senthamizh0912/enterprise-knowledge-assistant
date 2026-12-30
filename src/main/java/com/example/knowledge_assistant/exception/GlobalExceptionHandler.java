@@ -2,6 +2,7 @@ package com.example.knowledge_assistant.exception;
 
 import com.example.knowledge_assistant.dto.ErrorResponse;
 import com.example.knowledge_assistant.dto.FieldErrorDetail;
+import com.example.knowledge_assistant.util.AiLimit;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -115,6 +116,12 @@ public class GlobalExceptionHandler {
     // Last safety net: log the real error, but never leak internals to the client
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        if (AiLimit.isReached(ex)) {
+            log.warn("AI provider limit reached: {}", ex.getMessage());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .header("Retry-After", "60")
+                    .body(ErrorResponse.of(AiLimit.MESSAGE));
+        }
         log.error("Unexpected error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ErrorResponse.of("Something went wrong. Please try again later"));

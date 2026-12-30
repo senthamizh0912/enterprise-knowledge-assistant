@@ -3,6 +3,11 @@ package com.example.knowledge_assistant.service;
 import com.example.knowledge_assistant.ai.RagPromptBuilder;
 import com.example.knowledge_assistant.dto.ChatRequest;
 import com.example.knowledge_assistant.dto.ChatResponse;
+import com.example.knowledge_assistant.dto.DocumentResponse;
+import com.example.knowledge_assistant.model.DocumentStatus;
+import com.example.knowledge_assistant.util.AiLimit;
+import com.example.knowledge_assistant.util.SmallTalk;
+import java.util.Optional;
 import com.example.knowledge_assistant.dto.SourceResponse;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
 import com.example.knowledge_assistant.util.InputSanitizer;
@@ -45,6 +50,11 @@ public class ChatService {
             documentService.getDocument(documentId, caller);
         }
 
+        Optional<String> ready = readyReply(question, documentId, caller);
+        if (ready.isPresent()) {
+            return new ChatResponse(ready.get(), List.of());
+        }
+
         String previous = InputSanitizer.clean(request.previousQuestion());
         List<Document> chunks = findChunks(question, previous, caller, documentId);
         if (chunks.isEmpty()) {
@@ -80,16 +90,18 @@ public class ChatService {
             documentService.getDocument(documentId, caller);
         }
 
+        Optional<String> ready = readyReply(question, documentId, caller);
+        if (ready.isPresent()) {
+            return fixedStream(ready.get());
+        }
+
         String previous = InputSanitizer.clean(request.previousQuestion());
         List<Document> chunks = findChunks(question, previous, caller, documentId);
         if (chunks.isEmpty()) {
             log.info("Chat stream: no relevant chunks, user={}", caller.id());
             historyService.record(caller.id(), documentId, question,
                     new ChatResponse(RagPromptBuilder.NOT_FOUND_ANSWER, List.of()));
-            return Flux.just(
-                    sse("token", RagPromptBuilder.NOT_FOUND_ANSWER),
-                    sse("sources", List.of()),
-                    sse("done", "done"));
+            return fixedStream(RagPromptBuilder.NOT_FOUND_ANSWER);
         }
 
         // Collects the pieces as they pass, so the full answer can be saved at the end
@@ -116,8 +128,37 @@ public class ChatService {
         return tokens.concatWith(ending)
                 .onErrorResume(e -> {
                     log.error("Streaming chat failed for user {}", caller.id(), e);
-                    return Flux.just(sse("error", "Could not generate an answer. Please try again."));
+                    return Flux.just(sse("error", AiLimit.isReached(e)
+                            ? AiLimit.MESSAGE
+                            : "Could not generate an answer. Please try again."));
                 });
+    }
+
+    /** A reply that needs no search and no AI call, which also saves free quota. */
+    private Optional<String> readyReply(String question, UUID documentId, AuthenticatedUser caller) {
+        Optional<String> smallTalk = SmallTalk.reply(question);
+        if (smallTalk.isPresent()) {
+            return smallTalk;
+        }
+
+        List<DocumentResponse> documents = documentId == null
+                ? documentService.listDocuments(caller)
+                : List.of(documentService.getDocument(documentId, caller));
+
+        if (documents.stream().anyMatch(d -> d.status() == DocumentStatus.INGESTED)) {
+            return Optional.empty();
+        }
+        if (documents.isEmpty()) {
+            return Optional.of("You have no documents yet. Upload one, or try the sample document, then ask again.");
+        }
+        if (documents.stream().anyMatch(d -> d.status() != DocumentStatus.FAILED)) {
+            return Optional.of("Your document is still processing. Please ask again in a moment.");
+        }
+        return Optional.of("Your document could not be processed. Please delete it and upload it again.");
+    }
+
+    private Flux<ServerSentEvent<Object>> fixedStream(String answer) {
+        return Flux.just(sse("token", answer), sse("sources", List.of()), sse("done", "done"));
     }
 
     private List<Document> findChunks(String question, String previous,

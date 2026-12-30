@@ -15,11 +15,14 @@ import static org.mockito.Mockito.when;
 import com.example.knowledge_assistant.ai.RagPromptBuilder;
 import com.example.knowledge_assistant.dto.ChatRequest;
 import com.example.knowledge_assistant.dto.ChatResponse;
+import com.example.knowledge_assistant.dto.DocumentResponse;
+import com.example.knowledge_assistant.model.DocumentStatus;
 import com.example.knowledge_assistant.model.Role;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -39,6 +42,47 @@ class ChatServiceTest {
 
     private final AuthenticatedUser caller =
             new AuthenticatedUser(UUID.randomUUID(), "u@example.com", Role.USER);
+
+    @BeforeEach
+    void callerHasOneReadyDocument() {
+        when(documentService.listDocuments(caller))
+                .thenReturn(List.of(documentWith(DocumentStatus.INGESTED)));
+    }
+
+    private DocumentResponse documentWith(DocumentStatus status) {
+        DocumentResponse document = mock(DocumentResponse.class);
+        when(document.status()).thenReturn(status);
+        return document;
+    }
+
+    @Test
+    void greetingIsAnsweredWithoutSearchingOrCallingTheModel() {
+        ChatResponse response = service.ask(new ChatRequest("Hi!", null, null), caller);
+
+        assertTrue(response.answer().startsWith("Hello"));
+        verifyNoInteractions(retrievalService, chatClient, historyService);
+    }
+
+    @Test
+    void asksForAnUploadWhenThereAreNoDocuments() {
+        when(documentService.listDocuments(caller)).thenReturn(List.of());
+
+        ChatResponse response = service.ask(new ChatRequest("What is the refund policy?", null, null), caller);
+
+        assertTrue(response.answer().startsWith("You have no documents"));
+        verifyNoInteractions(retrievalService, chatClient);
+    }
+
+    @Test
+    void saysSoWhenTheDocumentIsStillProcessing() {
+        DocumentResponse processing = documentWith(DocumentStatus.PROCESSING);
+        when(documentService.listDocuments(caller)).thenReturn(List.of(processing));
+
+        ChatResponse response = service.ask(new ChatRequest("What is the refund policy?", null, null), caller);
+
+        assertTrue(response.answer().contains("still processing"));
+        verifyNoInteractions(retrievalService, chatClient);
+    }
 
     private Document refundChunk() {
         return new Document("Damaged products get a full refund within 30 days.",
