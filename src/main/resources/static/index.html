@@ -14,12 +14,12 @@
   <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
-<!-- Opening animation: the logo grows in, then the name is typed. intro.js removes it when it ends or Skip is pressed. -->
+<!-- Opening animation: plays the signature clip. intro.js removes it when the clip ends or Skip is pressed. -->
 <div id="intro" class="intro" role="presentation">
-  <div class="intro-lockup" aria-hidden="true">
-    <img class="intro-logo" src="assets/logo-mark.png" alt="" width="104" height="104">
-    <p class="intro-name"><span>R</span><span>e</span><span>c</span><span>a</span><span>l</span><span>l</span><span>i</span><span>x</span><span class="intro-cursor"></span></p>
-  </div>
+  <video id="intro-video" class="intro-video" width="1280" height="720" autoplay muted playsinline preload="auto" aria-hidden="true">
+    <source src="assets/intro.mp4" type="video/mp4">
+    <source src="assets/intro.webm" type="video/webm">
+  </video>
   <button id="intro-skip" class="intro-skip" type="button">Skip</button>
 </div>
 
