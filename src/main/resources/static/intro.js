@@ -1,5 +1,5 @@
 /* Opening animation for Recallix.
-   - Plays a CSS animation (see styles.css) once per browser tab, then fades into the app.
+   - Plays the signature video (assets/intro.mp4) once per browser tab, then fades into the app.
    - Skip button and the Escape key end it early.
    - It is skipped for people who asked their system for reduced motion.
    - While it plays, one quick request wakes the free-tier server so it is ready sooner. */
@@ -19,6 +19,11 @@
 
   if (seen || reduceMotion) {
     root.classList.add('intro-off'); // hides the overlay before the first paint
+    // Remove it too, so the video is not played or downloaded for nothing
+    document.addEventListener('DOMContentLoaded', () => {
+      const unused = document.getElementById('intro');
+      if (unused) unused.remove();
+    });
     return;
   }
 
@@ -38,6 +43,14 @@
 
     skip.addEventListener('click', finish);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
-    setTimeout(finish, 3500); // matches the length of the CSS animation
+
+    const video = document.getElementById('intro-video');
+    if (video) {
+      video.addEventListener('ended', finish);
+      // If the browser refuses to autoplay, do not leave the visitor on a blank screen
+      video.muted = true;
+      video.play().catch(finish);
+    }
+    setTimeout(finish, 6000); // safety net for slow networks (the clip is 3.5s)
   });
 })();
