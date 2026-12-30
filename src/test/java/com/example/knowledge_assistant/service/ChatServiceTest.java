@@ -19,6 +19,7 @@ import com.example.knowledge_assistant.dto.DocumentResponse;
 import com.example.knowledge_assistant.model.DocumentStatus;
 import com.example.knowledge_assistant.model.Role;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -50,9 +51,9 @@ class ChatServiceTest {
     }
 
     private DocumentResponse documentWith(DocumentStatus status) {
-        DocumentResponse document = mock(DocumentResponse.class);
-        when(document.status()).thenReturn(status);
-        return document;
+        // A real record, not a mock: setting up a mock inside when(...) confuses Mockito
+        return new DocumentResponse(UUID.randomUUID(), "Refund Policy", "refund.txt", "txt",
+                100L, status, null, Instant.now());
     }
 
     @Test
