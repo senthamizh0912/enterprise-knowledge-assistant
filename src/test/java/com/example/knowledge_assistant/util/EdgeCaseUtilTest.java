@@ -16,6 +16,13 @@ class EdgeCaseUtilTest {
     }
 
     @Test
+    void spotsQuestionsAboutTheCallersOwnName() {
+        assertTrue(SmallTalk.asksForOwnName("Say my name"));
+        assertTrue(SmallTalk.asksForOwnName("What's my name?"));
+        assertFalse(SmallTalk.asksForOwnName("What is my name on the offer letter?"));
+    }
+
+    @Test
     void findsTheProviderLimitInsideAWrappedException() {
         Exception limit = new RuntimeException("429 . You exceeded your current quota");
         assertTrue(AiLimit.isReached(new IllegalStateException("search did not complete", limit)));

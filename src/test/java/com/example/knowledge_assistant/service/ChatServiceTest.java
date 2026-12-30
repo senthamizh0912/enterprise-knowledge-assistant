@@ -18,10 +18,13 @@ import com.example.knowledge_assistant.dto.ChatResponse;
 import com.example.knowledge_assistant.dto.DocumentResponse;
 import com.example.knowledge_assistant.model.DocumentStatus;
 import com.example.knowledge_assistant.model.Role;
+import com.example.knowledge_assistant.model.User;
+import com.example.knowledge_assistant.repository.UserRepository;
 import com.example.knowledge_assistant.security.AuthenticatedUser;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,8 +41,10 @@ class ChatServiceTest {
     private final ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
     private final DocumentService documentService = mock(DocumentService.class);
     private final ChatHistoryService historyService = mock(ChatHistoryService.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
     private final ChatService service = new ChatService(
-            retrievalService, new RagPromptBuilder(), chatClient, documentService, historyService);
+            retrievalService, new RagPromptBuilder(), chatClient, documentService, historyService,
+            userRepository);
 
     private final AuthenticatedUser caller =
             new AuthenticatedUser(UUID.randomUUID(), "u@example.com", Role.USER);
@@ -62,6 +67,18 @@ class ChatServiceTest {
 
         assertTrue(response.answer().startsWith("Hello"));
         verifyNoInteractions(retrievalService, chatClient, historyService);
+    }
+
+    @Test
+    void tellsTheCallerTheirOwnAccountName() {
+        User user = mock(User.class);
+        when(user.getFullName()).thenReturn("Asha");
+        when(userRepository.findById(caller.id())).thenReturn(Optional.of(user));
+
+        ChatResponse response = service.ask(new ChatRequest("say my name", null, null), caller);
+
+        assertEquals("You are signed in as Asha.", response.answer());
+        verifyNoInteractions(retrievalService, chatClient);
     }
 
     @Test
