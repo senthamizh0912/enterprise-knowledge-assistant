@@ -38,6 +38,6 @@
 
     skip.addEventListener('click', finish);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
-    setTimeout(finish, 3400); // matches the length of the CSS animation
+    setTimeout(finish, 3500); // matches the length of the CSS animation
   });
 })();
